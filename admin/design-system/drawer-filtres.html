@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design System - Tiroir de filtres (Drawer)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --accent: #059669;
+        }
+        .ds-accent-bg {
+            background-color: var(--accent);
+        }
+        .ds-accent-text {
+            color: var(--accent);
+        }
+        .ds-accent-soft {
+            background-color: color-mix(in srgb, var(--accent) 12%, white);
+            color: var(--accent);
+        }
+        .ds-focus-ring:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
+        }
+        .peer:checked ~ .peer-checked-accent {
+            background-color: #ffffff;
+            color: var(--accent);
+            box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col font-sans text-slate-800 antialiased">
+
+    <!-- TOP HEADER / BRANDING ALIGNÉ DESIGN SYSTEM -->
+    <header class="bg-slate-900 text-white px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl ds-accent-bg text-white font-black flex items-center justify-center text-base shadow-lg transition-colors">
+                <i class="fa-solid fa-sliders"></i>
+            </span>
+            <div>
+                <h1 class="text-base font-bold tracking-tight leading-none">Design System · Tiroir de filtres (Drawer)</h1>
+                <p class="text-xs text-slate-400 mt-1">Panneau latéral coulissant autonome pour les filtres avancés</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <label for="role-demo-select" class="text-xs text-slate-400 font-medium hidden sm:inline">Thème rôle :</label>
+            <select id="role-demo-select" class="bg-slate-800 text-slate-100 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700 focus:outline-none">
+                <option value="compa" selected>Comparecycle (#059669 - Émeraude)</option>
+                <option value="affiliate">Affilié (#2563eb - Bleu)</option>
+                <option value="partner">Partenaire (#d97706 - Partenaire)</option>
+            </select>
+            <span class="text-xs font-mono bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700">v1.0.0</span>
+        </div>
+    </header>
+
+    <!-- CONTENU PRINCIPAL AUTONOME -->
+    <main class="flex-1 max-w-5xl w-full mx-auto p-6 sm:p-8 space-y-6">
+
+        <!-- Carte déclencheur principale (alignée sur la page modales) -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6 hover:bg-slate-50/60 transition">
+                <div class="space-y-1.5 max-w-2xl">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-[13px] font-mono font-bold text-slate-700">Composant · Filtres</span>
+                    </div>
+                    <h2 class="text-lg font-extrabold text-slate-900">Panneau latéral pour les filtres</h2>
+                </div>
+
+                <div class="shrink-0 flex items-center gap-3">
+                    <button type="button" id="openDrawerBtn" class="ds-accent-bg hover:opacity-95 text-white font-bold text-xs px-5 py-3 rounded-xl shadow-sm transition inline-flex items-center gap-2.5">
+                        <i class="fa-solid fa-sliders"></i>
+                        <span>Ouvrir les filtres</span>
+                        <span id="activeFiltersBadge" hidden class="px-2 py-0.5 rounded-full bg-white/20 text-white font-mono text-[11px]">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- =====================================================================
+         BACKDROP & TIROIR DE FILTRES COULISSANT (DRAWER)
+         ===================================================================== -->
+    <div id="filterDrawerBackdrop" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-40 transition-opacity"></div>
+
+    <aside id="filterDrawer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="filterDrawerTitle" class="fixed top-0 right-0 h-full w-full sm:w-[440px] bg-white shadow-2xl border-l border-slate-200 z-50 transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+
+        <!-- Header du Tiroir -->
+        <header class="px-6 py-5 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl ds-accent-soft flex items-center justify-center font-bold text-sm">
+                    <i class="fa-solid fa-sliders"></i>
+                </div>
+                <div>
+                    <h3 id="filterDrawerTitle" class="text-base font-extrabold text-slate-900">Filtres avancés</h3>
+                    <p class="text-[11px] text-slate-400">Affinez les résultats affichés dans le tableau</p>
+                </div>
+            </div>
+            <button type="button" id="closeDrawerBtn" class="w-9 h-9 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition flex items-center justify-center" aria-label="Fermer le tiroir">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </header>
+
+        <!-- Corps scrollable du Tiroir -->
+        <form id="filterDrawerForm" class="p-6 overflow-y-auto flex-1 space-y-5 text-xs bg-slate-50/50">
+
+            <!-- SECTION 1 : Période / Dates -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm space-y-3">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-regular fa-calendar-days ds-accent-text"></i> Date de création
+                </span>
+
+                <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-lg">
+                    <label class="cursor-pointer text-center">
+                        <input type="radio" name="drawerDateType" value="relative" checked class="sr-only peer">
+                        <span class="peer-checked-accent block py-1.5 rounded-md text-xs font-bold text-slate-600 transition">Date relative</span>
+                    </label>
+                    <label class="cursor-pointer text-center">
+                        <input type="radio" name="drawerDateType" value="range" class="sr-only peer">
+                        <span class="peer-checked-accent block py-1.5 rounded-md text-xs font-bold text-slate-600 transition">Plage de dates</span>
+                    </label>
+                </div>
+
+                <!-- Conteneur 1 : Date relative -->
+                <div id="drawerContainerRelative" class="pt-1">
+                    <select id="drawerSelectRelativeDate" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:bg-white ds-focus-ring cursor-pointer transition">
+                        <option value="today" data-label="Aujourd'hui" selected>Aujourd'hui</option>
+                        <option value="yesterday" data-label="Hier">Hier</option>
+                        <option value="this_week" data-label="Cette semaine">Cette semaine</option>
+                        <option value="last_week" data-label="La semaine dernière">La semaine dernière</option>
+                        <option value="from_last_month" data-label="À partir du mois dernier">À partir du mois dernier</option>
+                    </select>
+                </div>
+
+                <!-- Conteneur 2 : Plage de dates -->
+                <div id="drawerContainerRange" class="hidden grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                    <div>
+                        <label for="drawerFilterStartDate" class="block text-[11px] font-semibold text-slate-500 mb-1">Date de début</label>
+                        <input type="date" id="drawerFilterStartDate" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:bg-white ds-focus-ring transition">
+                    </div>
+                    <div>
+                        <label for="drawerFilterEndDate" class="block text-[11px] font-semibold text-slate-500 mb-1">Date de fin</label>
+                        <input type="date" id="drawerFilterEndDate" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:bg-white ds-focus-ring transition">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2 : Recherche spécifique -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm space-y-3">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-hashtag ds-accent-text"></i> N° de transaction
+                </span>
+                <div class="relative">
+                    <i class="fa-solid fa-barcode absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="drawerFilterNumTrans" placeholder="Ex: TRX-102938" class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-800 focus:bg-white ds-focus-ring transition">
+                </div>
+            </div>
+
+            <!-- SECTION 3 : Produit & Marque -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm space-y-3">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-mobile-screen ds-accent-text"></i> Produit &amp; Marque
+                </span>
+
+                <div class="space-y-3">
+                    <div>
+                        <label for="drawerFilterCategory" class="block text-[11px] font-semibold text-slate-600 mb-1">Catégorie</label>
+                        <select id="drawerFilterCategory" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:bg-white ds-focus-ring cursor-pointer transition">
+                            <option value="">Toutes les catégories</option>
+                            <option value="Smartphone">Smartphone</option>
+                            <option value="Tablette">Tablette</option>
+                            <option value="Ordinateur portable">Ordinateur portable</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="drawerFilterBrand" class="block text-[11px] font-semibold text-slate-600 mb-1">Marque</label>
+                        <select id="drawerFilterBrand" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:bg-white ds-focus-ring cursor-pointer transition">
+                            <option value="">Toutes les marques</option>
+                            <option value="Apple">Apple</option>
+                            <option value="Samsung">Samsung</option>
+                            <option value="Google">Google</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="drawerFilterProduct" class="block text-[11px] font-semibold text-slate-600 mb-1">Modèle / Produit</label>
+                        <select id="drawerFilterProduct" class="w-full py-2 px-3 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:bg-white ds-focus-ring cursor-pointer transition">
+                            <option value="">Tous les produits</option>
+                            <option value="iPhone 17 Pro Max 2To">iPhone 17 Pro Max 2To</option>
+                            <option value="Galaxy S25 FE 512Go">Galaxy S25 FE 512Go</option>
+                            <option value="iPad Pro M4 11&quot;">iPad Pro M4 11"</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 4 : Grades & Statuts -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm space-y-3">
+                <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-list-check ds-accent-text"></i> Grades &amp; Validation
+                </span>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="drawerFilterGradeInitial" class="block text-[11px] font-semibold text-slate-600 mb-1">Grade initial</label>
+                        <select id="drawerFilterGradeInitial" class="w-full py-2 px-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:bg-white ds-focus-ring cursor-pointer transition">
+                            <option value="">Tous</option>
+                            <option value="Grade A">Grade A</option>
+                            <option value="Grade B">Grade B</option>
+                            <option value="Grade C">Grade C</option>
+                            <option value="Grade D">Grade D</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="drawerFilterGradeValide" class="block text-[11px] font-semibold text-slate-600 mb-1">Grade validé</label>
+                        <select id="drawerFilterGradeValide" class="w-full py-2 px-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:bg-white ds-focus-ring cursor-pointer transition">
+                            <option value="">Tous</option>
+                            <option value="Grade A">Grade A</option>
+                            <option value="Grade B">Grade B</option>
+                            <option value="Grade C">Grade C</option>
+                            <option value="Grade D">Grade D</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div>
+                        <label for="drawerFilterTypeTva" class="block text-[11px] font-semibold text-slate-600 mb-1">Type de TVA</label>
+                        <select id="drawerFilterTypeTva" class="w-full py-2 px-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:bg-white ds-focus-ring cursor-pointer transition">
+                            <option value="">Tous</option>
+                            <option value="Marge">Marge</option>
+                            <option value="Standard">Standard</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="drawerFilterEtat" class="block text-[11px] font-semibold text-slate-600 mb-1">État</label>
+                        <select id="drawerFilterEtat" class="w-full py-2 px-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 focus:bg-white ds-focus-ring cursor-pointer transition">
+                            <option value="">Tous</option>
+                            <option value="Validée">Validée</option>
+                            <option value="En cours">En cours</option>
+                            <option value="Annulée">Annulée</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+        </form>
+
+        <!-- Footer Sticky du Tiroir -->
+        <footer class="p-4 border-t border-slate-200 bg-white shrink-0 flex items-center gap-3">
+            <button type="button" id="resetDrawerBtn" class="w-1/3 py-2.5 px-3 bg-white border border-slate-300 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-50 transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-rotate-left text-slate-400"></i>
+                <span>Effacer</span>
+            </button>
+            <button type="button" id="applyDrawerBtn" class="w-2/3 py-2.5 px-3 ds-accent-bg hover:opacity-95 text-white font-bold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-check"></i>
+                <span>Appliquer les filtres</span>
+            </button>
+        </footer>
+    </aside>
+
+    <!-- TOAST FEEDBACK -->
+    <div id="toast" hidden class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            /* 1. Sélecteur de thème de rôle */
+            const roleSelect = document.getElementById('role-demo-select');
+            const roleAccents = { compa: '#059669', affiliate: '#2563eb', partner: '#8b0836' };
+            function applyRoleAccent() {
+                document.documentElement.style.setProperty('--accent', roleAccents[roleSelect.value] || roleAccents.compa);
+            }
+            roleSelect.addEventListener('change', applyRoleAccent);
+            applyRoleAccent();
+
+            /* 2. Références DOM du Tiroir */
+            const drawer = document.getElementById('filterDrawer');
+            const backdrop = document.getElementById('filterDrawerBackdrop');
+            const form = document.getElementById('filterDrawerForm');
+            const openBtn = document.getElementById('openDrawerBtn');
+            const closeBtn = document.getElementById('closeDrawerBtn');
+            const resetBtn = document.getElementById('resetDrawerBtn');
+            const quickResetBtn = document.getElementById('quickResetBtn');
+            const applyBtn = document.getElementById('applyDrawerBtn');
+            const containerRelative = document.getElementById('drawerContainerRelative');
+            const containerRange = document.getElementById('drawerContainerRange');
+            const activeBadge = document.getElementById('activeFiltersBadge');
+            const activeSummary = document.getElementById('activeFiltersSummary');
+
+            let toastTimer;
+            function showToast(message) {
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                toast.hidden = false;
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => { toast.hidden = true; }, 2200);
+            }
+
+            function openDrawer() {
+                backdrop.classList.remove('hidden');
+                drawer.setAttribute('aria-hidden', 'false');
+                requestAnimationFrame(() => drawer.classList.remove('translate-x-full'));
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeDrawer() {
+                drawer.classList.add('translate-x-full');
+                drawer.setAttribute('aria-hidden', 'true');
+                setTimeout(() => backdrop.classList.add('hidden'), 280);
+                document.body.style.overflow = '';
+            }
+
+            openBtn.addEventListener('click', openDrawer);
+            closeBtn.addEventListener('click', closeDrawer);
+            backdrop.addEventListener('click', closeDrawer);
+
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && drawer.getAttribute('aria-hidden') === 'false') {
+                    closeDrawer();
+                }
+            });
+
+            /* 3. Switch Date relative / Plage de dates */
+            document.querySelectorAll('input[name="drawerDateType"]').forEach(radio => {
+                radio.addEventListener('change', e => {
+                    if (e.target.value === 'relative') {
+                        containerRelative.classList.remove('hidden');
+                        containerRange.classList.add('hidden');
+                        containerRange.classList.remove('grid');
+                    } else {
+                        containerRange.classList.remove('hidden');
+                        containerRange.classList.add('grid');
+                        containerRelative.classList.add('hidden');
+                    }
+                });
+            });
+
+            /* 4. Synthèse visuelle et compteur de filtres actifs */
+            function updateActiveFiltersSummary() {
+                const chips = [];
+                const dateType = document.querySelector('input[name="drawerDateType"]:checked').value;
+
+                if (dateType === 'relative') {
+                    const relSelect = document.getElementById('drawerSelectRelativeDate');
+                    if (relSelect.value !== 'today') {
+                        const label = relSelect.options[relSelect.selectedIndex].text;
+                        chips.push({ key: 'Période', val: label });
+                    }
+                } else {
+                    const start = document.getElementById('drawerFilterStartDate').value;
+                    const end = document.getElementById('drawerFilterEndDate').value;
+                    if (start || end) {
+                        chips.push({ key: 'Dates', val: `${start || '…'} → ${end || '…'}` });
+                    }
+                }
+
+                const fields = [
+                    { id: 'drawerFilterNumTrans', key: 'N°' },
+                    { id: 'drawerFilterCategory', key: 'Catégorie' },
+                    { id: 'drawerFilterBrand', key: 'Marque' },
+                    { id: 'drawerFilterProduct', key: 'Produit' },
+                    { id: 'drawerFilterGradeInitial', key: 'Grade init.' },
+                    { id: 'drawerFilterGradeValide', key: 'Grade validé' },
+                    { id: 'drawerFilterTypeTva', key: 'TVA' },
+                    { id: 'drawerFilterEtat', key: 'État' }
+                ];
+
+                fields.forEach(f => {
+                    const val = document.getElementById(f.id).value.trim();
+                    if (val) chips.push({ key: f.key, val });
+                });
+
+                if (chips.length === 0) {
+                    activeBadge.hidden = true;
+                    quickResetBtn.hidden = true;
+                    activeSummary.innerHTML = `<span class="text-slate-400 italic">Aucun filtre personnalisé appliqué (Période par défaut : Aujourd'hui)</span>`;
+                } else {
+                    activeBadge.textContent = chips.length;
+                    activeBadge.hidden = false;
+                    quickResetBtn.hidden = false;
+                    activeSummary.innerHTML = chips.map(c => `
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg ds-accent-soft text-xs font-bold">
+                            <span class="opacity-75 font-medium">${c.key} :</span>
+                            <span>${c.val}</span>
+                        </span>
+                    `).join('');
+                }
+            }
+
+            function resetAllFilters() {
+                form.reset();
+                containerRelative.classList.remove('hidden');
+                containerRange.classList.add('hidden');
+                containerRange.classList.remove('grid');
+                updateActiveFiltersSummary();
+            }
+
+            applyBtn.addEventListener('click', () => {
+                updateActiveFiltersSummary();
+                closeDrawer();
+                showToast('Filtres appliqués');
+            });
+
+            resetBtn.addEventListener('click', () => {
+                resetAllFilters();
+                showToast('Filtres réinitialisés');
+            });
+
+            quickResetBtn.addEventListener('click', () => {
+                resetAllFilters();
+                showToast('Filtres réinitialisés');
+            });
+        });
+    </script>
+</body>
+</html>

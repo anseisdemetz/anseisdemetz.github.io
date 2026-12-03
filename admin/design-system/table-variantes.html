@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Variantes du tableau de données — Design System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --accent: #059669;
+            --accent-soft: color-mix(in srgb, var(--accent) 10%, white);
+            --accent-border: color-mix(in srgb, var(--accent) 28%, white);
+            --accent-ink: color-mix(in srgb, var(--accent) 76%, #111827);
+        }
+        html { scroll-behavior: smooth; }
+        body { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+
+        /* Sélecteur de rôle (Outil de démonstration) */
+        .role-demo {
+            border: 1px solid #cbd5e1;
+            border-radius: 14px;
+            background: #fff;
+            padding: 12px 14px;
+            box-shadow: 0 1px 2px #0f172a0a;
+            min-width: 245px;
+        }
+        .role-demo-label {
+            display: block;
+            margin-bottom: 7px;
+            color: #475569;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+        .role-demo select {
+            width: 100%;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #f8fafc;
+            padding: 8px 10px;
+            color: #0f172a;
+            font-size: 13px;
+            font-weight: 700;
+            outline: none;
+        }
+        .role-demo select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+        }
+        .role-demo-note {
+            display: block;
+            margin-top: 6px;
+            color: #64748b;
+            font-size: 10px;
+        }
+
+        /* Thématisation dynamique selon le rôle sélectionné */
+        .role-theme [class~="text-emerald-600"],
+        .role-theme [class~="text-emerald-700"],
+        .role-theme [class~="text-blue-700"] { color: var(--accent) !important; }
+        .role-theme [class~="hover:text-emerald-600"]:hover,
+        .role-theme [class~="hover:text-emerald-900"]:hover { color: var(--accent) !important; }
+        .role-theme [class~="bg-emerald-600"] { background-color: var(--accent) !important; }
+        .role-theme [class~="border-emerald-600"] { border-color: var(--accent) !important; }
+        .role-theme [class~="bg-emerald-50"],
+        .role-theme [class~="bg-blue-50"] { background-color: var(--accent-soft) !important; }
+        .role-theme [class~="border-emerald-200"],
+        .role-theme [class~="border-blue-200"] { border-color: var(--accent-border) !important; }
+        .role-theme [class~="hover:bg-emerald-100"]:hover,
+        .role-theme [class~="hover:bg-blue-100"]:hover { background-color: color-mix(in srgb, var(--accent) 17%, white) !important; }
+
+        /* Les couleurs sémantiques dans le contenu des tableaux restent fixes quel que soit le rôle */
+        .role-theme table [class~="text-emerald-600"] { color: #059669 !important; }
+        .role-theme table [class~="text-emerald-700"] { color: #047857 !important; }
+        .role-theme table [class~="text-blue-700"] { color: #1d4ed8 !important; }
+
+        /* Boutons d'actions de tableau (icône seule ou icône + libellé) : fond blanc, bordure et icône au couleur du rôle au survol */
+        .role-theme .tbl-action-btn {
+            color: #334155;
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+        }
+        .role-theme .tbl-action-btn i {
+            color: #64748b;
+            transition: color 150ms ease;
+        }
+        .role-theme .tbl-action-btn:hover {
+            color: var(--accent);
+            background-color: var(--accent-soft);
+            border-color: var(--accent);
+        }
+        .role-theme .tbl-action-btn:hover i {
+            color: var(--accent);
+        }
+
+        .role-theme input:focus,
+        .role-theme select:focus,
+        .role-theme button:focus-visible {
+            border-color: var(--accent) !important;
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent) !important;
+            outline: none;
+        }
+        .role-theme input[type="checkbox"] { accent-color: var(--accent) !important; }
+
+        @media (max-width: 640px) {
+            .role-demo { width: 100%; min-width: 0; }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+
+    <main class="max-w-[1440px] mx-auto px-5 py-10 sm:px-8 lg:px-10">
+
+        <!-- EN-TÊTE DE PAGE -->
+        <header class="mb-10 border-b border-slate-300 pb-6 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <p class="text-xs font-bold tracking-[.2em] uppercase text-emerald-700 mb-2">Design System · Composants Tableaux</p>
+                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Variantes du tableau de données</h1>
+                <p class="mt-2.5 max-w-3xl text-sm text-slate-600">
+                    Catalogue des boutons d'actions en ligne (avec copie directe du HTML) et des deux présentations de tableaux : une vue complète paginée et une version compacte dédiée aux modales et popins.
+                </p>
+            </div>
+
+            <div class="role-demo" aria-label="Outil de démonstration : changement de rôle">
+                <label class="role-demo-label" for="role-demo-select">Outil de démonstration · Rôle</label>
+                <select id="role-demo-select" aria-label="Choisir un rôle pour prévisualiser les couleurs">
+                    <option value="compa">CompaRecycle (Emerald)</option>
+                    <option value="affiliate">Affilié (Blue)</option>
+                    <option value="partner">Partenaire (Amber)</option>
+                </select>
+                <span class="role-demo-note">Prévisualisation de la couleur du rôle au survol</span>
+            </div>
+        </header>
+
+        <div class="space-y-12 role-theme">
+
+            <!-- 0. RÉFÉRENTIEL DES BOUTONS D'ACTIONS DE TABLEAU -->
+            <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5" aria-labelledby="section-table-actions">
+                <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <h2 id="section-table-actions" class="text-lg font-bold text-slate-900">Boutons d'actions dans les tableaux</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Chaque action existe en version <strong>icône seule</strong> (tooltip <code class="font-mono text-[11px]">title</code>) et <strong>bouton complet</strong> (icône + libellé), sur fond blanc avec accent du rôle au survol.</p>
+                    </div>
+                    <div class="relative flex items-center gap-2 shrink-0">
+                        <input type="text" id="action-search" placeholder="Filtrer une action..." class="px-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white transition w-48">
+                    </div>
+                </div>
+
+                <!-- Légende d'utilisation -->
+                <div class="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200/80 bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
+                    <span class="font-bold text-slate-800">Classe CSS (<code class="font-mono text-[11px] text-emerald-700">.tbl-action-btn</code>) :</span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <button type="button" title="Exemple icône" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-pencil text-xs"></i></button>
+                        <span>Format icône (<code class="font-mono text-[11px]">w-8 h-8</code>)</span>
+                    </span>
+                    <span class="text-slate-300">+</span>
+                    <span class="inline-flex items-center gap-1.5">
+                        <button type="button" title="Exemple complet" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-pencil text-xs"></i><span>Format complet</span></button>
+                    </span>
+                    <span class="text-[11px] text-slate-400 xl:ml-auto">Cliquez sur les boutons de copie à droite de chaque variante pour récupérer le HTML</span>
+                </div>
+
+                <!-- Grille des 22 actions (le JS injecte automatiquement les boutons de copie et la vue code) -->
+                <div id="actions-catalog" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+
+                    <!-- 01. Éditer -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Éditer" data-icon="fa-solid fa-pencil">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Éditer" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-pencil text-xs"></i>
+                            </button>
+                            <button type="button" title="Éditer" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-pencil text-xs"></i>
+                                <span>Éditer</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 02. Supprimer -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Supprimer" data-icon="fa-solid fa-trash-can">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Supprimer" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                            <button type="button" title="Supprimer" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                                <span>Supprimer</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 03. Dupliquer -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Dupliquer" data-icon="fa-regular fa-copy">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Dupliquer" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-regular fa-copy text-xs"></i>
+                            </button>
+                            <button type="button" title="Dupliquer" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-regular fa-copy text-xs"></i>
+                                <span>Dupliquer</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 04. Télécharger bon de cession -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Télécharger bon de cession" data-icon="fa-solid fa-file-contract">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Télécharger bon de cession" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-file-contract text-xs"></i>
+                            </button>
+                            <button type="button" title="Télécharger bon de cession" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-file-contract text-xs"></i>
+                                <span>Télécharger bon de cession</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 05. Télécharger bon de transport -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Télécharger bon de transport" data-icon="fa-solid fa-truck-fast">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Télécharger bon de transport" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-truck-fast text-xs"></i>
+                            </button>
+                            <button type="button" title="Télécharger bon de transport" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-truck-fast text-xs"></i>
+                                <span>Télécharger bon de transport</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 06. Importer -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Importer" data-icon="fa-solid fa-file-arrow-up">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Importer" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-file-arrow-up text-xs"></i>
+                            </button>
+                            <button type="button" title="Importer" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-file-arrow-up text-xs"></i>
+                                <span>Importer</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 07. Annuler -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Annuler" data-icon="fa-solid fa-xmark">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Annuler" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                            </button>
+                            <button type="button" title="Annuler" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-xmark text-xs"></i>
+                                <span>Annuler</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 08. Rollback annulation -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Rollback annulation" data-icon="fa-solid fa-rotate-left">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Rollback annulation" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-rotate-left text-xs"></i>
+                            </button>
+                            <button type="button" title="Rollback annulation" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-rotate-left text-xs"></i>
+                                <span>Rollback annulation</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 09. Configurer -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Configurer" data-icon="fa-solid fa-gear">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Configurer" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-gear text-xs"></i>
+                            </button>
+                            <button type="button" title="Configurer" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-gear text-xs"></i>
+                                <span>Configurer</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 10. Gérer les variables dans les emails -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Gérer les variables dans les emails" data-icon="fa-solid fa-envelope-open-text">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Gérer les variables dans les emails" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-envelope-open-text text-xs"></i>
+                            </button>
+                            <button type="button" title="Gérer les variables dans les emails" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-envelope-open-text text-xs"></i>
+                                <span>Gérer les variables dans les emails</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 11. Gérer les variables dans les SMS -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Gérer les variables dans les SMS" data-icon="fa-solid fa-comment-sms">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Gérer les variables dans les SMS" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-comment-sms text-xs"></i>
+                            </button>
+                            <button type="button" title="Gérer les variables dans les SMS" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-comment-sms text-xs"></i>
+                                <span>Gérer les variables dans les SMS</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 12. Associer -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Associer" data-icon="fa-solid fa-link">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Associer" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-link text-xs"></i>
+                            </button>
+                            <button type="button" title="Associer" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-link text-xs"></i>
+                                <span>Associer</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 13. Afficher le détail -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Afficher le détail" data-icon="fa-solid fa-eye">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Afficher le détail" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-eye text-xs"></i>
+                            </button>
+                            <button type="button" title="Afficher le détail" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-eye text-xs"></i>
+                                <span>Afficher le détail</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 14. Voir le document -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Voir le document" data-icon="fa-solid fa-file-lines">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Voir le document" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-file-lines text-xs"></i>
+                            </button>
+                            <button type="button" title="Voir le document" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-file-lines text-xs"></i>
+                                <span>Voir le document</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 15. Activer -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Activer" data-icon="fa-solid fa-power-off">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Activer" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-power-off text-xs"></i>
+                            </button>
+                            <button type="button" title="Activer" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-power-off text-xs"></i>
+                                <span>Activer</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 16. Ordonner vers le haut -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Ordonner vers le haut" data-icon="fa-solid fa-arrow-up">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Ordonner vers le haut" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-arrow-up text-xs"></i>
+                            </button>
+                            <button type="button" title="Ordonner vers le haut" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-arrow-up text-xs"></i>
+                                <span>Ordonner vers le haut</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 17. Ordonner vers le bas -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Ordonner vers le bas" data-icon="fa-solid fa-arrow-down">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Ordonner vers le bas" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-arrow-down text-xs"></i>
+                            </button>
+                            <button type="button" title="Ordonner vers le bas" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-arrow-down text-xs"></i>
+                                <span>Ordonner vers le bas</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 18. Demander une annulation -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Demander une annulation" data-icon="fa-solid fa-ban">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Demander une annulation" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-ban text-xs"></i>
+                            </button>
+                            <button type="button" title="Demander une annulation" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-ban text-xs"></i>
+                                <span>Demander une annulation</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 19. Demander la réservation -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Demander la réservation" data-icon="fa-solid fa-bookmark">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Demander la réservation" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-bookmark text-xs"></i>
+                            </button>
+                            <button type="button" title="Demander la réservation" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-bookmark text-xs"></i>
+                                <span>Demander la réservation</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 20. Bloquer -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Bloquer" data-icon="fa-solid fa-lock">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Bloquer" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-lock text-xs"></i>
+                            </button>
+                            <button type="button" title="Bloquer" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-lock text-xs"></i>
+                                <span>Bloquer</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 21. Passer en full diagnostic -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Passer en full diagnostic" data-icon="fa-solid fa-stethoscope">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Passer en full diagnostic" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-stethoscope text-xs"></i>
+                            </button>
+                            <button type="button" title="Passer en full diagnostic" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-stethoscope text-xs"></i>
+                                <span>Passer en full diagnostic</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 22. Repasser en to_cosmetic -->
+                    <div class="action-card rounded-xl border border-slate-200/80 bg-slate-50/60 p-3 space-y-2.5" data-label="Repasser en to_cosmetic" data-icon="fa-solid fa-wand-magic-sparkles">
+                        <div class="flex items-center justify-between gap-2">
+                            <button type="button" title="Repasser en to_cosmetic" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center shrink-0" data-variant="icon">
+                                <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+                            </button>
+                            <button type="button" title="Repasser en to_cosmetic" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold" data-variant="full">
+                                <i class="fa-solid fa-wand-magic-sparkles text-xs"></i>
+                                <span>Repasser en to_cosmetic</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Bloc CSS de référence repliable pour les développeurs -->
+                <details class="rounded-xl border border-slate-200 bg-slate-50/80 overflow-hidden group">
+                    <summary class="px-4 py-3 cursor-pointer select-none flex items-center justify-between text-xs font-bold text-slate-700 hover:bg-slate-100/80 transition">
+                        <span class="inline-flex items-center gap-2">
+                            <i class="fa-brands fa-css3-alt text-emerald-700 text-sm"></i>
+                            <span>Feuille de style CSS requise (<code class="font-mono text-[11px]">.tbl-action-btn</code> &amp; variables de rôle)</span>
+                        </span>
+                        <span class="text-[11px] font-medium text-slate-400 group-open:hidden">Afficher le CSS</span>
+                        <span class="text-[11px] font-medium text-slate-400 hidden group-open:inline">Masquer le CSS</span>
+                    </summary>
+                    <div class="p-4 border-t border-slate-200 bg-slate-900 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono text-slate-400">CSS · À inclure dans le socle global</span>
+                            <button type="button" id="copy-css-btn" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold border border-slate-700 transition inline-flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>Copier le CSS</span>
+                            </button>
+                        </div>
+                        <pre id="css-reference-code" class="text-[11px] font-mono text-emerald-300 overflow-x-auto leading-relaxed">:root {
+    --accent: #059669; /* CompaRecycle: #059669 | Affilié: #2563eb | Partenaire: #d97706 */
+    --accent-soft: color-mix(in srgb, var(--accent) 10%, white);
+}
+
+.tbl-action-btn {
+    color: #334155;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+.tbl-action-btn i {
+    color: #64748b;
+    transition: color 150ms ease;
+}
+.tbl-action-btn:hover {
+    color: var(--accent);
+    background-color: var(--accent-soft);
+    border-color: var(--accent);
+}
+.tbl-action-btn:hover i {
+    color: var(--accent);
+}</pre>
+                    </div>
+                </details>
+            </section>
+
+            <!-- 1. VARIANTE STANDARD (VUE PRINCIPALE) -->
+            <section class="space-y-4" aria-labelledby="table-standard">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-300 pb-3">
+                    <div>
+                        <h2 id="table-standard" class="text-xl font-bold text-slate-900">1. Tableau standard (Pages de gestion)</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Inclut la barre de recherche, les filtres, le sélecteur de colonnes dynamiques, les actions en ligne (<code class="font-mono text-[11px]">.tbl-action-btn</code>) et la pagination.</p>
+                    </div>
+                    <span class="text-[11px] font-mono text-slate-500 bg-white px-2.5 py-1 rounded-md border border-slate-200 self-start sm:self-auto">min-w-[1000px] · Paginé</span>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+
+                    <!-- Toolbar interne au tableau (Recherche & Actions) -->
+                    <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/50 relative">
+                        <div class="relative flex-1 w-full">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" placeholder="Rechercher dans le tableau (N°, marque, produit...)" class="w-full pl-10 pr-4 py-2 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                        </div>
+
+                        <div class="flex items-center gap-2 w-full sm:w-auto justify-end shrink-0 relative">
+                            <button type="button" class="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition shrink-0">
+                                <i class="fa-solid fa-sliders text-slate-500"></i>
+                                <span>Filtres</span>
+                            </button>
+
+                            <div class="relative">
+                                <button type="button" id="columns-toggle-1" aria-expanded="false" aria-controls="columns-panel-1" class="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition shrink-0">
+                                    <i class="fa-solid fa-table-columns text-slate-500"></i>
+                                    <span>Colonnes</span>
+                                </button>
+                                <div id="columns-panel-1" hidden class="absolute right-0 top-full mt-2 z-30 w-64 max-h-80 overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 shadow-xl" role="region" aria-label="Gestion des colonnes du tableau standard">
+                                    <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2 mb-2">
+                                        <button type="button" data-columns-show-all="1" class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900">Tout afficher</button>
+                                        <button type="button" data-columns-reset="1" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800">Réinitialiser</button>
+                                    </div>
+                                    <div data-columns-options="1" class="space-y-2"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Zone défilante horizontale du tableau -->
+                    <div class="overflow-x-auto">
+                        <table data-column-picker="1" class="w-full text-left border-collapse min-w-[1000px]">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider select-none whitespace-nowrap">
+                                    <th class="py-3 px-4">N° Transaction</th>
+                                    <th class="py-3 px-4 text-center">Date</th>
+                                    <th class="py-3 px-4">Marque &amp; Produit</th>
+                                    <th class="py-3 px-4 text-center">Grade validé</th>
+                                    <th class="py-3 px-4 text-center">Prix validé</th>
+                                    <th class="py-3 px-4 text-center">Statut</th>
+                                    <th class="py-3 px-4 text-center">État Facture</th>
+                                    <th class="py-3 px-4 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-xs whitespace-nowrap">
+                                <tr class="hover:bg-slate-50/80 transition group">
+                                    <td class="py-3.5 px-4 font-bold text-slate-800">TRX-2026-9041</td>
+                                    <td class="py-3.5 px-4 text-center text-slate-600">24/10/2026</td>
+                                    <td class="py-3.5 px-4">
+                                        <span class="font-bold text-slate-900 block">iPhone 15 Pro 256Go</span>
+                                        <span class="text-[10px] text-slate-400 font-semibold">Apple • Smartphone</span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-center">
+                                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800">Grade A</span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-center font-bold text-emerald-600">620,00 €</td>
+                                    <td class="py-3.5 px-4 text-center">
+                                        <span class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Validée</span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-center">
+                                        <span class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Facturée</span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-right">
+                                        <div class="flex items-center justify-end gap-1.5">
+                                            <button type="button" title="Afficher le détail" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-eye text-xs"></i></button>
+                                            <button type="button" title="Éditer" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-pencil text-xs"></i></button>
+                                            <button type="button" title="Importer" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-file-arrow-up text-xs"></i><span>Importer</span></button>
+                                            <button type="button" title="Télécharger bon de cession" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-file-contract text-xs"></i><span>Bon de cession</span></button>
+                                            <button type="button" title="Supprimer" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <tr class="hover:bg-slate-50/80 transition group">
+                                    <td class="py-3.5 px-4 font-bold text-slate-800">TRX-2026-9042</td>
+                                    <td class="py-3.5 px-4 text-center text-slate-600">25/10/2026</td>
+                                    <td class="py-3.5 px-4">
+                                        <span class="font-bold text-slate-900 block">Galaxy S24 Ultra 512Go</span>
+                                        <span class="text-[10px] text-slate-400 font-semibold">Samsung • Smartphone</span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-center">
+                                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800">Grade A</span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-center font-bold text-emerald-600">710,00 €</td>
+                                    <td class="py-3.5 px-4 text-center">
+                                        <span class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">En attente</span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-center">
+                                        <span class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">En attente</span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-right">
+                                        <div class="flex items-center justify-end gap-1.5">
+                                            <button type="button" title="Afficher le détail" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-eye text-xs"></i></button>
+                                            <button type="button" title="Éditer" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-pencil text-xs"></i></button>
+                                            <button type="button" title="Importer" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-file-arrow-up text-xs"></i><span>Importer</span></button>
+                                            <button type="button" title="Télécharger bon de transport" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-truck-fast text-xs"></i><span>Bon de transport</span></button>
+                                            <button type="button" title="Supprimer" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <tr class="hover:bg-slate-50/80 transition group">
+                                    <td class="py-3.5 px-4 font-bold text-slate-800">TRX-2026-9043</td>
+                                    <td class="py-3.5 px-4 text-center text-slate-600">26/10/2026</td>
+                                    <td class="py-3.5 px-4">
+                                        <span class="font-bold text-slate-900 block">MacBook Air M2 13″</span>
+                                        <span class="text-[10px] text-slate-400 font-semibold">Apple • Ordinateur</span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-center">
+                                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-yellow-100 text-yellow-800">Grade B</span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-center font-bold text-emerald-600">540,00 €</td>
+                                    <td class="py-3.5 px-4 text-center">
+                                        <span class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Refusée</span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-center">
+                                        <span class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">Non facturée</span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-right">
+                                        <div class="flex items-center justify-end gap-1.5">
+                                            <button type="button" title="Afficher le détail" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-eye text-xs"></i></button>
+                                            <button type="button" title="Dupliquer" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-regular fa-copy text-xs"></i></button>
+                                            <button type="button" title="Rollback annulation" class="tbl-action-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold"><i class="fa-solid fa-rotate-left text-xs"></i><span>Rollback annulation</span></button>
+                                            <button type="button" title="Supprimer" class="tbl-action-btn w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Footer du tableau & Pagination -->
+                    <div class="p-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                        <div>
+                            Affichage de <span class="font-semibold text-slate-800">1</span> à <span class="font-semibold text-slate-800">3</span> sur <span class="font-semibold text-slate-800">882</span> éléments
+                        </div>
+
+                        <div class="flex items-center space-x-1">
+                            <button type="button" class="px-2.5 py-1.5 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 transition disabled:opacity-50" disabled><i class="fa-solid fa-angles-left"></i></button>
+                            <button type="button" class="px-2.5 py-1.5 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 transition disabled:opacity-50" disabled><i class="fa-solid fa-angle-left"></i></button>
+                            <button type="button" class="px-3 py-1.5 rounded border border-emerald-600 bg-emerald-600 text-white font-bold">1</button>
+                            <button type="button" class="px-3 py-1.5 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-semibold">2</button>
+                            <button type="button" class="px-3 py-1.5 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-semibold">3</button>
+                            <button type="button" class="px-2.5 py-1.5 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 transition"><i class="fa-solid fa-angle-right"></i></button>
+                            <button type="button" class="px-2.5 py-1.5 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 transition"><i class="fa-solid fa-angles-right"></i></button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <span>Par page :</span>
+                            <select class="bg-white border border-slate-200 rounded px-2 py-1 text-xs focus:outline-none">
+                                <option>10</option>
+                                <option>25</option>
+                                <option>50</option>
+                                <option selected>100</option>
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- 2. VARIANTE COMPACTE POUR MODALES & POPINS -->
+            <section class="space-y-4" aria-labelledby="table-popup">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-slate-300 pb-3">
+                    <div>
+                        <h2 id="table-popup" class="text-xl font-bold text-slate-900">2. Tableau simplifié pour modales &amp; popins</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Structure épurée, compacte, sans pagination ni barre d'outils, avec en-tête fixe (<code class="font-mono text-[11px] text-slate-700">sticky top-0</code>) et défilement vertical borné.</p>
+                    </div>
+                    <span class="text-[11px] font-mono text-slate-500 bg-white px-2.5 py-1 rounded-md border border-slate-200 self-start sm:self-auto">max-h-64 · Sans pagination</span>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                    <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Cas réel : liste des produits associés dans une popin</span>
+
+                    <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-white">
+                        <div class="max-h-64 overflow-y-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-slate-50 sticky top-0 border-b border-slate-200 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                                    <tr>
+                                        <th class="py-2.5 px-3.5 w-24">#</th>
+                                        <th class="py-2.5 px-3.5">Produit</th>
+                                        <th class="py-2.5 px-3.5 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-slate-700">
+                                    <tr class="hover:bg-slate-50/80 transition">
+                                        <td class="py-2.5 px-3.5 font-mono font-bold text-slate-800">10563</td>
+                                        <td class="py-2.5 px-3.5 font-bold text-slate-900">Apple iPhone 13 512Go</td>
+                                        <td class="py-2.5 px-3.5 text-right">
+                                            <div class="flex items-center justify-end gap-1.5">
+                                                <button type="button" title="Éditer" class="tbl-action-btn w-7 h-7 rounded-lg flex items-center justify-center">
+                                                    <i class="fa-solid fa-pencil text-[11px]"></i>
+                                                </button>
+                                                <button type="button" title="Supprimer" class="tbl-action-btn w-7 h-7 rounded-lg flex items-center justify-center">
+                                                    <i class="fa-solid fa-trash-can text-[11px]"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/80 transition">
+                                        <td class="py-2.5 px-3.5 font-mono font-bold text-slate-800">10588</td>
+                                        <td class="py-2.5 px-3.5 font-bold text-slate-900">Apple iPhone 13 215Go</td>
+                                        <td class="py-2.5 px-3.5 text-right">
+                                            <div class="flex items-center justify-end gap-1.5">
+                                                <button type="button" title="Éditer" class="tbl-action-btn w-7 h-7 rounded-lg flex items-center justify-center">
+                                                    <i class="fa-solid fa-pencil text-[11px]"></i>
+                                                </button>
+                                                <button type="button" title="Supprimer" class="tbl-action-btn w-7 h-7 rounded-lg flex items-center justify-center">
+                                                    <i class="fa-solid fa-trash-can text-[11px]"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr class="hover:bg-slate-50/80 transition">
+                                        <td class="py-2.5 px-3.5 font-mono font-bold text-slate-800">10585</td>
+                                        <td class="py-2.5 px-3.5 font-bold text-slate-900">Apple iPhone 13 128Go</td>
+                                        <td class="py-2.5 px-3.5 text-right">
+                                            <div class="flex items-center justify-end gap-1.5">
+                                                <button type="button" title="Éditer" class="tbl-action-btn w-7 h-7 rounded-lg flex items-center justify-center">
+                                                    <i class="fa-solid fa-pencil text-[11px]"></i>
+                                                </button>
+                                                <button type="button" title="Supprimer" class="tbl-action-btn w-7 h-7 rounded-lg flex items-center justify-center">
+                                                    <i class="fa-solid fa-trash-can text-[11px]"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            /* 1. Gestion de la prévisualisation des couleurs par rôle */
+            const roleSelect = document.getElementById('role-demo-select');
+            const roleAccents = {
+                compa: '#059669',
+                affiliate: '#2563eb',
+                partner: '#8b0836'
+            };
+
+            function applyRoleAccent() {
+                const accent = roleAccents[roleSelect.value] || roleAccents.compa;
+                document.documentElement.style.setProperty('--accent', accent);
+                document.documentElement.dataset.demoRole = roleSelect.value;
+            }
+            roleSelect.addEventListener('change', applyRoleAccent);
+            applyRoleAccent();
+
+            /* 2. Utilitaires de copie presse-papier */
+            function copyTextWithFeedback(text, triggerBtn, defaultHtml) {
+                if (!navigator.clipboard) return;
+                navigator.clipboard.writeText(text).then(function () {
+                    triggerBtn.innerHTML = '<i class="fa-solid fa-check text-emerald-600"></i> <span class="text-emerald-700 font-bold">Copié</span>';
+                    setTimeout(function () {
+                        triggerBtn.innerHTML = defaultHtml;
+                    }, 1500);
+                });
+            }
+
+            function getCleanButtonHtml(btn) {
+                const clone = btn.cloneNode(true);
+                clone.removeAttribute('data-variant');
+                return clone.outerHTML.replace(/\s+/g, ' ').trim();
+            }
+
+            /* 3. Enrichissement développeur des cartes d'actions (Copie 1-clic + Inspection code) */
+            const actionCards = Array.from(document.querySelectorAll('.action-card'));
+            actionCards.forEach(function (card) {
+                const iconBtn = card.querySelector('[data-variant="icon"]');
+                const fullBtn = card.querySelector('[data-variant="full"]');
+                if (!iconBtn || !fullBtn) return;
+
+                const iconHtml = getCleanButtonHtml(iconBtn);
+                const fullHtml = getCleanButtonHtml(fullBtn);
+
+                const toolbar = document.createElement('div');
+                toolbar.className = 'pt-2 border-t border-slate-200/70 flex items-center justify-between gap-2 text-[10px] text-slate-500';
+
+                const copyGroup = document.createElement('div');
+                copyGroup.className = 'flex items-center gap-1.5';
+
+                const copyIconBtn = document.createElement('button');
+                copyIconBtn.type = 'button';
+                const copyIconDefault = '<i class="fa-regular fa-copy"></i> <span>HTML icône</span>';
+                copyIconBtn.innerHTML = copyIconDefault;
+                copyIconBtn.className = 'px-2 py-1 rounded-md bg-white border border-slate-200 hover:border-slate-300 text-slate-600 font-semibold transition inline-flex items-center gap-1';
+                copyIconBtn.addEventListener('click', function () {
+                    copyTextWithFeedback(iconHtml, copyIconBtn, copyIconDefault);
+                });
+
+                const copyFullBtn = document.createElement('button');
+                copyFullBtn.type = 'button';
+                const copyFullDefault = '<i class="fa-regular fa-copy"></i> <span>HTML complet</span>';
+                copyFullBtn.innerHTML = copyFullDefault;
+                copyFullBtn.className = 'px-2 py-1 rounded-md bg-white border border-slate-200 hover:border-slate-300 text-slate-600 font-semibold transition inline-flex items-center gap-1';
+                copyFullBtn.addEventListener('click', function () {
+                    copyTextWithFeedback(fullHtml, copyFullBtn, copyFullDefault);
+                });
+
+                copyGroup.append(copyIconBtn, copyFullBtn);
+
+                const toggleCodeBtn = document.createElement('button');
+                toggleCodeBtn.type = 'button';
+                toggleCodeBtn.className = 'px-2 py-1 rounded-md hover:bg-slate-200/70 text-slate-600 font-semibold transition inline-flex items-center gap-1';
+                toggleCodeBtn.innerHTML = '<i class="fa-solid fa-code text-[9px]"></i> <span>Code</span>';
+
+                const pre = document.createElement('pre');
+                pre.hidden = true;
+                pre.className = 'p-2.5 rounded-lg bg-slate-900 text-slate-100 text-[10px] font-mono overflow-x-auto leading-relaxed select-all';
+                pre.textContent = '<!-- Format icône -->\n' + iconHtml + '\n\n<!-- Format complet -->\n' + fullHtml;
+
+                toggleCodeBtn.addEventListener('click', function () {
+                    pre.hidden = !pre.hidden;
+                });
+
+                toolbar.append(copyGroup, toggleCodeBtn);
+                card.append(toolbar, pre);
+            });
+
+            /* 4. Filtre rapide des actions */
+            const actionSearch = document.getElementById('action-search');
+            if (actionSearch) {
+                actionSearch.addEventListener('input', function () {
+                    const q = actionSearch.value.trim().toLowerCase();
+                    actionCards.forEach(function (card) {
+                        const label = (card.dataset.label || '').toLowerCase();
+                        card.hidden = q !== '' && !label.includes(q);
+                    });
+                });
+            }
+
+            /* 5. Copie du bloc CSS de référence */
+            const copyCssBtn = document.getElementById('copy-css-btn');
+            const cssRefCode = document.getElementById('css-reference-code');
+            if (copyCssBtn && cssRefCode) {
+                const defaultCssBtnHtml = copyCssBtn.innerHTML;
+                copyCssBtn.addEventListener('click', function () {
+                    copyTextWithFeedback(cssRefCode.textContent, copyCssBtn, defaultCssBtnHtml);
+                });
+            }
+
+            /* 6. Gestion dynamique de l'affichage des colonnes (tableaux avec data-column-picker) */
+            document.querySelectorAll('table[data-column-picker]').forEach(function (table) {
+                const key = table.dataset.columnPicker;
+                const toggle = document.getElementById('columns-toggle-' + key);
+                const panel = document.getElementById('columns-panel-' + key);
+                const options = document.querySelector('[data-columns-options="' + key + '"]');
+                const headers = Array.from(table.querySelectorAll('thead tr:first-child th'));
+                if (!toggle || !panel || !options || !headers.length) return;
+
+                const initialState = headers.map(function () { return true; });
+                const checks = [];
+
+                function applyVisibility() {
+                    const rows = Array.from(table.querySelectorAll('tr'));
+                    rows.forEach(function (row) {
+                        headers.forEach(function (_header, columnIndex) {
+                            const cell = row.children[columnIndex];
+                            if (!cell) return;
+                            if (checks[columnIndex].checked) cell.removeAttribute('hidden');
+                            else cell.setAttribute('hidden', '');
+                        });
+                    });
+                }
+
+                headers.forEach(function (header, columnIndex) {
+                    const id = 'columns-' + key + '-option-' + (columnIndex + 1);
+                    const label = document.createElement('label');
+                    label.htmlFor = id;
+                    label.className = 'flex items-start gap-2 text-xs text-slate-700 cursor-pointer';
+
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.id = id;
+                    checkbox.checked = initialState[columnIndex];
+                    checkbox.className = 'mt-0.5 accent-emerald-600';
+                    checkbox.addEventListener('change', applyVisibility);
+
+                    const caption = document.createElement('span');
+                    caption.textContent = header.textContent.trim().replace(/\s+/g, ' ');
+
+                    label.append(checkbox, caption);
+                    options.appendChild(label);
+                    checks.push(checkbox);
+                });
+
+                toggle.addEventListener('click', function () {
+                    const willOpen = panel.hidden;
+                    panel.hidden = !willOpen;
+                    toggle.setAttribute('aria-expanded', String(willOpen));
+                });
+
+                document.querySelector('[data-columns-show-all="' + key + '"]').addEventListener('click', function () {
+                    checks.forEach(function (checkbox) { checkbox.checked = true; });
+                    applyVisibility();
+                });
+
+                document.querySelector('[data-columns-reset="' + key + '"]').addEventListener('click', function () {
+                    checks.forEach(function (checkbox, index) { checkbox.checked = initialState[index]; });
+                    applyVisibility();
+                });
+
+                document.addEventListener('click', function (event) {
+                    if (!panel.contains(event.target) && !toggle.contains(event.target)) {
+                        panel.hidden = true;
+                        toggle.setAttribute('aria-expanded', 'false');
+                    }
+                });
+
+                panel.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape') {
+                        panel.hidden = true;
+                        toggle.setAttribute('aria-expanded', 'false');
+                        toggle.focus();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

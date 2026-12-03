@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="fr" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Design System - Modale d'Upload de Fichiers</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --accent: #059669;
+        }
+        .ds-accent-bg {
+            background-color: var(--accent);
+        }
+        .ds-accent-text {
+            color: var(--accent);
+        }
+        .ds-accent-soft {
+            background-color: color-mix(in srgb, var(--accent) 12%, white);
+            color: var(--accent);
+        }
+        .ds-accent-border-soft {
+            border-color: color-mix(in srgb, var(--accent) 30%, white);
+        }
+        .ds-dropzone:hover,
+        .ds-dropzone.is-dragover {
+            border-color: var(--accent);
+            background-color: color-mix(in srgb, var(--accent) 6%, white);
+        }
+        .ds-dropzone:hover .ds-dropzone-icon,
+        .ds-dropzone.is-dragover .ds-dropzone-icon {
+            background-color: color-mix(in srgb, var(--accent) 15%, white);
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col font-sans text-slate-800 antialiased">
+
+    <!-- TOP HEADER / BRANDING ALIGNÉ DESIGN SYSTEM -->
+    <header class="bg-slate-900 text-white px-6 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 shrink-0">
+        <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-xl ds-accent-bg text-white font-black flex items-center justify-center text-base shadow-lg transition-colors">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+            </span>
+            <div>
+                <h1 class="text-base font-bold tracking-tight leading-none">Design System · Modale d'Upload de Fichiers</h1>
+                <p class="text-xs text-slate-400 mt-1">Pop-in interactive d'import de catalogue / tarifs (3 états)</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <label for="role-demo-select" class="text-xs text-slate-400 font-medium hidden sm:inline">Thème rôle :</label>
+            <select id="role-demo-select" class="bg-slate-800 text-slate-100 text-xs font-semibold px-3 py-1.5 rounded-lg border border-slate-700 focus:outline-none">
+                <option value="compa" selected>Comparecycle (#059669 - Émeraude)</option>
+                <option value="affiliate">Affilié (#2563eb - Bleu)</option>
+                <option value="partner">Partenaire (#8b0836 - Rose)</option>
+            </select>
+            <span class="text-xs font-mono bg-slate-800 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700">v1.0.0</span>
+        </div>
+    </header>
+
+    <!-- CONTENU PRINCIPAL AUTONOME -->
+    <main class="flex-1 max-w-5xl w-full mx-auto p-6 sm:p-8 space-y-6">
+
+        <!-- Carte déclencheur principale -->
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-6 hover:bg-slate-50/60 transition">
+                <div class="space-y-1.5 max-w-2xl">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-[13px] font-mono font-bold text-slate-700">Composant · Modale Upload</span>
+                    </div>
+                    <h2 class="text-lg font-extrabold text-slate-900">Pop-in d'Upload de Fichiers</h2>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        Fenêtre modale qui gère les trois étapes du chargement de fichier.
+                    </p>
+                </div>
+
+                <div class="shrink-0 flex flex-wrap items-center gap-2.5">
+                    <button type="button" data-open-upload="pending" class="ds-accent-bg hover:opacity-95 text-white font-bold text-xs px-5 py-3 rounded-xl shadow-sm transition inline-flex items-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Ouvrir la Pop-in Upload</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- =====================================================================
+         POP-IN UPLOAD DE FICHIERS (3 ÉTATS INTERACTIFS)
+         ===================================================================== -->
+    <div id="uploadModalBackdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div id="uploadModal" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+
+            <!-- Header -->
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl ds-accent-soft flex items-center justify-center font-bold text-sm transition-colors">
+                        <i class="fa-solid fa-cloud-arrow-up text-base"></i>
+                    </div>
+                    <div>
+                        <h3 id="uploadModalTitle" class="text-base font-bold text-slate-900">Importer un catalogue / tarif</h3>
+                        <p class="text-[11px] text-slate-400">Formats acceptés : CSV, XLSX, PDF (Max 10 Mo)</p>
+                    </div>
+                </div>
+                <button type="button" id="closeUploadModalBtn" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition flex items-center justify-center" aria-label="Fermer">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
+
+            <!-- Sélecteur d'aperçu des 3 états -->
+            <div class="px-6 pt-4">
+                <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-xl text-[11px] font-bold text-slate-500">
+                    <button type="button" id="btnStatePending" data-switch-state="pending" class="py-1.5 px-2 rounded-lg bg-white text-slate-800 shadow-sm transition">
+                        1. En attente
+                    </button>
+                    <button type="button" id="btnStateLoading" data-switch-state="loading" class="py-1.5 px-2 rounded-lg hover:text-slate-800 transition">
+                        2. Chargement
+                    </button>
+                    <button type="button" id="btnStateCompleted" data-switch-state="completed" class="py-1.5 px-2 rounded-lg hover:text-slate-800 transition">
+                        3. Succès
+                    </button>
+                </div>
+            </div>
+
+            <!-- Corps de la modale -->
+            <div class="p-6 space-y-4 text-xs">
+                <input type="file" id="hiddenFileInput" accept=".csv,.xlsx,.xls,.pdf" class="hidden">
+
+                <!-- ÉTAT 1 : EN ATTENTE D'UPLOAD -->
+                <div id="uploadStatePending" class="ds-dropzone border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center bg-slate-50/50 transition cursor-pointer group">
+                    <div class="ds-dropzone-icon w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl transition mb-3">
+                        <i class="fa-solid fa-file-circle-plus"></i>
+                    </div>
+                    <p class="font-bold text-slate-800 text-xs mb-1">Glissez-déposez votre fichier ici</p>
+                    <p class="text-[11px] text-slate-400 mb-4">ou cliquez pour parcourir vos dossiers</p>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button type="button" id="browseFileBtn" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl shadow-sm transition inline-flex items-center gap-2">
+                            <i class="fa-solid fa-folder-open text-slate-400"></i> Parcourir un fichier
+                        </button>
+                        <button type="button" id="simulateUploadBtn" class="px-3.5 py-2 ds-accent-soft font-bold text-xs rounded-xl transition inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-play text-[10px]"></i> Simuler un fichier
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ÉTAT 2 : EN COURS DE CHARGEMENT -->
+                <div id="uploadStateLoading" class="hidden border border-slate-200 rounded-2xl p-6 bg-slate-50/50 space-y-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl ds-accent-soft flex items-center justify-center font-bold text-base shrink-0">
+                                <i class="fa-solid fa-file-csv"></i>
+                            </div>
+                            <div class="truncate">
+                                <h4 id="loadingFileName" class="font-bold text-slate-800 text-xs truncate">catalogue_argus_octobre_2026.csv</h4>
+                                <p id="loadingFileMeta" class="text-[11px] text-slate-400">2.4 Mo sur 4.8 Mo • Téléversement...</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-spinner fa-spin ds-accent-text text-lg shrink-0"></i>
+                    </div>
+
+                    <!-- Barre de progression -->
+                    <div class="space-y-1">
+                        <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                            <div id="uploadProgressBar" class="ds-accent-bg h-full rounded-full transition-all duration-200" style="width: 50%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-[10px] text-slate-400 font-medium">
+                            <span>Chargement en cours...</span>
+                            <span id="uploadProgressPercent" class="font-bold ds-accent-text">50%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ÉTAT 3 : UPLOADÉ AVEC SUCCÈS -->
+                <div id="uploadStateCompleted" class="hidden border border-emerald-200 rounded-2xl p-5 bg-emerald-50/40 space-y-3">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-base shrink-0">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                            <div class="truncate">
+                                <h4 id="completedFileName" class="font-bold text-slate-900 text-xs truncate">catalogue_argus_octobre_2026.csv</h4>
+                                <p id="completedFileMeta" class="text-[11px] text-emerald-700 font-medium">Fichier téléversé avec succès (4.8 Mo)</p>
+                            </div>
+                        </div>
+                        <button type="button" id="replaceFileBtn" title="Changer de fichier" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 font-bold text-[11px] transition shrink-0">
+                            Remplacer
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer Actions -->
+            <div class="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-end gap-2.5">
+                <button type="button" id="cancelUploadModalBtn" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl transition">
+                    Annuler
+                </button>
+                <button type="button" id="saveUploadModalBtn" class="px-4 py-2 ds-accent-bg hover:opacity-95 text-white font-bold text-xs rounded-xl shadow-sm transition flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed">
+                    <i class="fa-solid fa-check"></i> Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST FEEDBACK -->
+    <div id="toast" hidden class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            /* 1. Gestion des couleurs par rôle (Partenaire = Rose 900 #8b0836) */
+            const roleSelect = document.getElementById('role-demo-select');
+            const roleAccents = {
+                compa: '#059669',     // Comparecycle (Emerald 600)
+                affiliate: '#2563eb', // Affilié (Blue 600)
+                partner: '#8b0836'    // Partenaire (Rose 900)
+            };
+
+            function applyRoleAccent() {
+                document.documentElement.style.setProperty('--accent', roleAccents[roleSelect.value] || roleAccents.compa);
+            }
+            roleSelect.addEventListener('change', applyRoleAccent);
+            applyRoleAccent();
+
+            /* 2. Références DOM de la Modale Upload */
+            const backdrop = document.getElementById('uploadModalBackdrop');
+            const pendingBox = document.getElementById('uploadStatePending');
+            const loadingBox = document.getElementById('uploadStateLoading');
+            const completedBox = document.getElementById('uploadStateCompleted');
+            const fileInput = document.getElementById('hiddenFileInput');
+            const saveBtn = document.getElementById('saveUploadModalBtn');
+            const progressBar = document.getElementById('uploadProgressBar');
+            const progressPercent = document.getElementById('uploadProgressPercent');
+
+            const stateButtons = {
+                pending: document.getElementById('btnStatePending'),
+                loading: document.getElementById('btnStateLoading'),
+                completed: document.getElementById('btnStateCompleted')
+            };
+
+            let currentFile = { name: 'catalogue_argus_octobre_2026.csv', sizeLabel: '4.8 Mo' };
+            let uploadInterval = null;
+            let toastTimer = null;
+
+            function showToast(message) {
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                toast.hidden = false;
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => { toast.hidden = true; }, 2400);
+            }
+
+            function formatBytes(bytes) {
+                if (!bytes) return '4.8 Mo';
+                const mb = bytes / (1024 * 1024);
+                return mb >= 1 ? `${mb.toFixed(1)} Mo` : `${Math.max(1, Math.round(bytes / 1024))} Ko`;
+            }
+
+            function syncFileMetadata() {
+                document.getElementById('loadingFileName').textContent = currentFile.name;
+                document.getElementById('completedFileName').textContent = currentFile.name;
+                document.getElementById('completedFileMeta').textContent = `Fichier téléversé avec succès (${currentFile.sizeLabel})`;
+            }
+
+            function switchUploadState(state) {
+                clearInterval(uploadInterval);
+
+                pendingBox.classList.add('hidden');
+                loadingBox.classList.add('hidden');
+                completedBox.classList.add('hidden');
+
+                Object.values(stateButtons).forEach(btn => {
+                    btn.classList.remove('bg-white', 'text-slate-800', 'shadow-sm');
+                });
+
+                if (state === 'pending') {
+                    pendingBox.classList.remove('hidden');
+                    stateButtons.pending.classList.add('bg-white', 'text-slate-800', 'shadow-sm');
+                    saveBtn.disabled = true;
+                } else if (state === 'loading') {
+                    syncFileMetadata();
+                    progressBar.style.width = '50%';
+                    progressPercent.textContent = '50%';
+                    document.getElementById('loadingFileMeta').textContent = `Téléversement sur ${currentFile.sizeLabel}...`;
+                    loadingBox.classList.remove('hidden');
+                    stateButtons.loading.classList.add('bg-white', 'text-slate-800', 'shadow-sm');
+                    saveBtn.disabled = true;
+                } else if (state === 'completed') {
+                    syncFileMetadata();
+                    completedBox.classList.remove('hidden');
+                    stateButtons.completed.classList.add('bg-white', 'text-slate-800', 'shadow-sm');
+                    saveBtn.disabled = false;
+                }
+            }
+
+            function runSimulatedUpload(fileObj) {
+                if (fileObj) {
+                    currentFile = {
+                        name: fileObj.name,
+                        sizeLabel: formatBytes(fileObj.size)
+                    };
+                } else {
+                    currentFile = {
+                        name: 'catalogue_argus_octobre_2026.csv',
+                        sizeLabel: '4.8 Mo'
+                    };
+                }
+
+                switchUploadState('loading');
+                let pct = 10;
+                progressBar.style.width = `${pct}%`;
+                progressPercent.textContent = `${pct}%`;
+
+                uploadInterval = setInterval(() => {
+                    pct += 18;
+                    if (pct >= 100) {
+                        clearInterval(uploadInterval);
+                        switchUploadState('completed');
+                    } else {
+                        progressBar.style.width = `${pct}%`;
+                        progressPercent.textContent = `${pct}%`;
+                    }
+                }, 220);
+            }
+
+            function openUploadModal(initialState = 'pending') {
+                backdrop.classList.remove('hidden');
+                backdrop.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+                switchUploadState(initialState);
+            }
+
+            function closeUploadModal() {
+                clearInterval(uploadInterval);
+                backdrop.classList.add('hidden');
+                backdrop.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+            }
+
+            /* Boutons d'ouverture */
+            document.querySelectorAll('[data-open-upload]').forEach(btn => {
+                btn.addEventListener('click', () => openUploadModal(btn.dataset.openUpload));
+            });
+
+            /* Onglets d'état dans la modale */
+            document.querySelectorAll('[data-switch-state]').forEach(btn => {
+                btn.addEventListener('click', () => switchUploadState(btn.dataset.switchState));
+            });
+
+            /* Fermeture */
+            document.getElementById('closeUploadModalBtn').addEventListener('click', closeUploadModal);
+            document.getElementById('cancelUploadModalBtn').addEventListener('click', closeUploadModal);
+            backdrop.addEventListener('click', e => {
+                if (e.target === backdrop) closeUploadModal();
+            });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && !backdrop.classList.contains('hidden')) closeUploadModal();
+            });
+
+            /* Interactions Zone de dépôt & Sélection de fichier */
+            pendingBox.addEventListener('click', e => {
+                if (e.target.closest('#simulateUploadBtn')) return;
+                fileInput.click();
+            });
+            document.getElementById('browseFileBtn').addEventListener('click', e => {
+                e.stopPropagation();
+                fileInput.click();
+            });
+            document.getElementById('simulateUploadBtn').addEventListener('click', e => {
+                e.stopPropagation();
+                runSimulatedUpload(null);
+            });
+            document.getElementById('replaceFileBtn').addEventListener('click', () => {
+                fileInput.value = '';
+                switchUploadState('pending');
+            });
+
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files && fileInput.files[0]) {
+                    runSimulatedUpload(fileInput.files[0]);
+                }
+            });
+
+            /* Drag & Drop */
+            ['dragenter', 'dragover'].forEach(evtName => {
+                pendingBox.addEventListener(evtName, e => {
+                    e.preventDefault();
+                    pendingBox.classList.add('is-dragover');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evtName => {
+                pendingBox.addEventListener(evtName, e => {
+                    e.preventDefault();
+                    pendingBox.classList.remove('is-dragover');
+                });
+            });
+            pendingBox.addEventListener('drop', e => {
+                const droppedFile = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (droppedFile) runSimulatedUpload(droppedFile);
+            });
+
+            /* Enregistrement final */
+            saveBtn.addEventListener('click', () => {
+                document.getElementById('lastImportedBanner').innerHTML =
+                    `Dernier fichier enregistré : <span class="font-bold ds-accent-text">${currentFile.name}</span> (${currentFile.sizeLabel})`;
+                closeUploadModal();
+                showToast(`Fichier "${currentFile.name}" enregistré`);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CompaRecycle — Démo des rôles</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root { font-family: 'DM Sans', sans-serif; color: #1e293b; background: #f4f7f8; font-synthesis: none; --accent: #059669; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; -webkit-font-smoothing: antialiased; }
+    button, select, a { font: inherit; }
+    button { cursor: pointer; }
+    .top-header { height: 68px; min-height: 68px; background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0 26px; display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 20; }
+    .header-accent { height: 3px; flex: 0 0 3px; border-bottom: 3px solid var(--accent); transition: background .25s; }
+    .brand-group, .brand, .status, .header-tools, .languages, .user-button { display: flex; align-items: center; }
+    .brand-group { gap: 14px; min-width: 0; }
+    .brand { gap: 10px; }
+    .brand-logo { height: 34px; width: auto; object-fit: contain; }
+    .brand-name { color: #64748b; font-size: 11px; line-height: 1; font-weight: 700; letter-spacing: .1em; padding-left: 10px; border-left: 1px solid #cbd5e1; white-space: nowrap; }
+    .status { gap: 6px; border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .online { color: #166534; background: #dcfce7; }
+    .online .status-dot { background: #10b981; animation: pulse 1.6s infinite; }
+    .offline { color: #9f1239; background: #ffe4e6; }
+    .offline .status-dot { background: #f43f5e; }
+    @keyframes pulse { 50% { opacity: .45; } }
+    .header-tools { gap: 18px; }
+    .role-picker { display: flex; align-items: center; gap: 9px; color: #64748b; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .role-picker select { appearance: none; min-width: 170px; padding: 9px 34px 9px 12px; color: #334155; background: #f8fafc; border: 1px solid #dbe3ea; border-radius: 9px; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; outline: none; }
+    .select-wrap { position: relative; }
+    .select-wrap::after { content: '\f078'; font: 900 10px 'Font Awesome 6 Free'; color: #94a3b8; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+    .languages { gap: 7px; border-right: 1px solid #e2e8f0; padding-right: 17px; }
+    .language { width: 23px; height: 16px; border: 0; border-radius: 3px; padding: 0; overflow: hidden; background: transparent; }
+    .language.inactive { opacity: .55; }
+    .language img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .user-wrap { position: relative; }
+    .user-button { gap: 10px; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; }
+    .user-button:focus-visible, button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .user-avatar { width: 36px; height: 36px; border-radius: 50%; background: #1e293b; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; }
+    .user-label { color: #1e293b; font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+    .user-chevron { color: #94a3b8; font-size: 11px; transition: transform .2s; }
+    .rotate-180 { transform: rotate(180deg); }
+    .user-dropdown { position: absolute; right: 0; top: calc(100% + 9px); width: 190px; background: #fff; border: 1px solid #e2e8f0; border-radius: 11px; box-shadow: 0 14px 28px #0f172a18; padding: 5px 0; z-index: 30; }
+    .user-dropdown a { display: flex; align-items: center; gap: 10px; padding: 10px 14px; color: #e11d48; font-size: 12px; font-weight: 600; text-decoration: none; }
+    .user-dropdown a:hover { background: #fff1f2; }
+    .hidden { display: none !important; }
+    .menu-shell { flex: 1; min-height: 0; display: flex; overflow: hidden; }
+    .sidebar { width: 244px; flex: 0 0 244px; background: #1e293b; color: #cbd5e1; display: flex; flex-direction: column; overflow-y: auto; transition: width .28s, flex-basis .28s; }
+    .sidebar.collapsed { width: 66px; flex-basis: 66px; }
+    .sidebar-head { padding: 13px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #ffffff0d; flex: 0 0 auto; }
+    .sidebar-title { color: #94a3b8; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .09em; padding: 0 5px; }
+    .collapse-button { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; color: #aab7c8; background: transparent; transition: color .15s, background .15s; }
+    .collapse-button:hover { color: #fff; background: #0f172a; }
+    .collapse-icon { font-size: 11px; transition: transform .28s; }
+    .sidebar-nav { padding: 13px 11px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 500; }
+    .nav-link, .catalogue-button { min-width: 0; width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; border-radius: 8px; color: #aab7c8; background: transparent; text-decoration: none; text-align: left; transition: color .15s, background .15s; cursor: pointer; }
+    .nav-link:hover, .catalogue-button:hover { color: #fff; background: #0f172a; }
+    .nav-link.active, .submenu-link.active { background: var(--accent); color: #fff; font-weight: 700; }
+    .nav-icon { width: 19px; flex: 0 0 19px; text-align: center; }
+    .nav-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .catalogue-button { justify-content: space-between; }
+    .catalogue-label { min-width: 0; display: flex; align-items: center; gap: 12px; }
+    .catalogue-chevron { color: #94a3b8; font-size: 9px; transition: transform .2s; }
+    .catalogue-submenu { margin: 4px 0 4px 19px; padding: 4px 0 4px 12px; border-left: 2px solid #33415599; display: flex; flex-direction: column; gap: 3px; }
+    .submenu-link { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 7px 9px; border-radius: 6px; color: #aab7c8; font-size: 11px; text-decoration: none; }
+    .submenu-link:hover { color: #fff; background: #0f172a; }
+    .submenu-link .nav-icon { width: auto; flex-basis: auto; font-size: 5px; opacity: .7; }
+    .sidebar-foot { margin-top: auto; padding: 15px 10px; border-top: 1px solid #ffffff0d; color: #718096; text-align: center; font-size: 10px; }
+    .sidebar.collapsed .sidebar-title, .sidebar.collapsed .nav-text, .sidebar.collapsed .catalogue-chevron, .sidebar.collapsed .sidebar-foot { display: none; }
+    .sidebar.collapsed .sidebar-head { justify-content: center; }
+    .sidebar.collapsed .nav-link, .sidebar.collapsed .catalogue-button { justify-content: center; padding-left: 8px; padding-right: 8px; }
+    .sidebar.collapsed .catalogue-label { justify-content: center; }
+    .main-content { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 42px; overflow: auto; background: radial-gradient(ellipse at 50% 42%, #fff 0, #f6f9fa 62%, #f0f4f5 100%); }
+    .role-card { width: min(650px, 100%); background: #fff; border: 1px solid #e4ebed; border-radius: 18px; padding: 37px 40px 34px; box-shadow: 0 20px 60px #17323d0c, 0 2px 8px #17323d08; position: relative; overflow: hidden; animation: rise .45s ease-out both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .card-accent { position: absolute; left: 0; top: 0; width: 5px; height: 100%; background: var(--accent); transition: background .25s; }
+    .eyebrow { color: #94a3b8; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .role-card h1 { margin: 9px 0 8px; color: #172b36; font: 800 clamp(25px, 4vw, 34px)/1.18 Manrope, sans-serif; letter-spacing: -.045em; }
+    .role-description { max-width: 500px; margin: 0; color: #64748b; font-size: 14px; line-height: 1.7; }
+    .role-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
+    .meta-panel { flex: 1 1 220px; min-width: 0; padding: 15px 16px; border: 1px solid #e8eef0; border-radius: 11px; background: #fbfcfc; }
+    .meta-label { display: block; color: #94a3b8; font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 8px; }
+    .color-value { display: flex; align-items: center; gap: 9px; color: #334155; font: 700 13px 'DM Sans', sans-serif; }
+    .color-swatch { width: 16px; height: 16px; border-radius: 4px; background: var(--accent); border: 1px solid #0f172a12; box-shadow: 0 1px 2px #0f172a12; }
+    .menu-note { display: flex; align-items: flex-start; gap: 11px; margin-top: 18px; padding: 14px 15px; border-radius: 10px; color: #49616b; background: #f2f7f7; font-size: 12px; line-height: 1.6; }
+    .menu-note i { margin-top: 2px; color: var(--accent); }
+    .menu-note strong { color: #263e48; }
+    .card-foot { display: flex; align-items: center; gap: 8px; margin-top: 22px; color: #94a3b8; font-size: 10px; }
+    .card-foot i { color: var(--accent); font-size: 9px; }
+    @media (max-width: 760px) {
+      .top-header { padding: 0 15px; }
+      .role-picker > span { display: none; }
+      .role-picker select { min-width: 145px; }
+      .header-tools { gap: 12px; }
+      .languages { display: none; }
+      .main-content { padding: 24px; }
+      .role-card { padding: 30px 25px 26px; }
+    }
+    @media (max-width: 520px) {
+      .brand-name { display: none; }
+      .status { display: none !important; }
+      .user-label { display: none; }
+      .sidebar { width: 66px; flex-basis: 66px; }
+      .sidebar:not(.expanded-mobile) .sidebar-title, .sidebar:not(.expanded-mobile) .nav-text, .sidebar:not(.expanded-mobile) .catalogue-chevron, .sidebar:not(.expanded-mobile) .sidebar-foot { display: none; }
+      .sidebar:not(.expanded-mobile) .sidebar-head { justify-content: center; }
+      .sidebar:not(.expanded-mobile) .nav-link, .sidebar:not(.expanded-mobile) .catalogue-button { justify-content: center; padding-left: 8px; padding-right: 8px; }
+      .sidebar:not(.expanded-mobile) .catalogue-label { justify-content: center; }
+      .sidebar.expanded-mobile { width: 244px; flex-basis: 244px; }
+      .sidebar.expanded-mobile .sidebar-title, .sidebar.expanded-mobile .nav-text, .sidebar.expanded-mobile .catalogue-chevron, .sidebar.expanded-mobile .sidebar-foot { display: initial; }
+      .sidebar.expanded-mobile .sidebar-head { justify-content: space-between; }
+      .sidebar.expanded-mobile .nav-link, .sidebar.expanded-mobile .catalogue-button { justify-content: initial; }
+      .sidebar.expanded-mobile .catalogue-button { justify-content: space-between; }
+      .sidebar.expanded-mobile .catalogue-label { justify-content: initial; }
+      .main-content { padding: 18px; }
+      .role-card { padding: 26px 20px 23px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+    .demo-picker { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 18px; padding: 8px 14px; border: 1px dashed #cbd5e1; border-radius: 999px; background: #f8fafc; color: #64748b; font-size: 12px; font-weight: 600; }
+.demo-picker i { color: #94a3b8; font-size: 11px; }
+.demo-picker select { appearance: none; min-width: 150px; padding: 6px 28px 6px 10px; color: #334155; background: #fff; border: 1px solid #dbe3ea; border-radius: 8px; font-size: 12px; font-weight: 700; outline: none; }
+.nav-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.nav-legend li { display: flex; align-items: flex-start; gap: 10px; color: #49616b; font-size: 12px; line-height: 1.5; }
+.nav-legend li i { flex: 0 0 auto; width: 16px; text-align: center; margin-top: 2px; color: var(--accent); font-size: 11px; transition: color .25s; }
+.nav-legend li:last-child i { font-size: 6px; margin-top: 6px; }
+.nav-legend strong { color: #263e48; }
+  </style>
+</head>
+<body>
+  <header class="top-header header-accent">
+    <div class="brand-group">
+      <div class="brand">
+        <img src="img/logo.png" alt="CompaRecycle" class="brand-logo" onerror="this.style.display='none'">
+        <span class="brand-name hidden" id="partnerName"></span>
+      </div>
+      <span class="status online hidden" data-partner-status><span class="status-dot"></span>Connecté</span>
+      <span class="status offline hidden" data-partner-status><span class="status-dot"></span>Déconnecté</span>
+    </div>
+    <div class="header-tools">
+      <div class="languages">
+        <button class="language" type="button" title="Français"><img src="https://flagcdn.com/w40/fr.png" alt="FR"></button>
+        <button class="language inactive" type="button" title="English"><img src="https://flagcdn.com/w40/gb.png" alt="GB"></button>
+      </div>
+      <div class="user-wrap">
+        <button id="userMenuBtn" class="user-button" type="button" aria-expanded="false" aria-controls="userDropdown">
+          <span class="user-avatar"><i class="fa-regular fa-user" aria-hidden="true"></i></span>
+          <span class="user-label" id="userLabel">ADMINISTRATEUR</span>
+          <i class="fa-solid fa-chevron-down user-chevron" id="userMenuChevron" aria-hidden="true"></i>
+        </button>
+        <div id="userDropdown" class="user-dropdown hidden">
+          <a href="#"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>Déconnexion</a>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="menu-shell">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-head">
+        <span class="sidebar-title">Menu général</span>
+        <button id="sidebarToggle" class="collapse-button" type="button" aria-label="Replier ou déplier le menu général" aria-expanded="true" title="Replier ou déplier le menu général"><i id="collapseIcon" class="fa-solid fa-chevron-left collapse-icon" aria-hidden="true"></i></button>
+      </div>
+      <nav class="sidebar-nav" aria-label="Menu général">
+        <a href="#" class="nav-link" data-menu-item data-roles="compa,affiliate,partner"><i class="fa-solid fa-chart-pie nav-icon" aria-hidden="true"></i><span class="nav-text">Tableau de bord</span></a>
+        <div data-roles="compa,affiliate,partner">
+          <button id="catalogueToggle" type="button" class="catalogue-button" aria-expanded="false" aria-controls="catalogueSubmenu"><span class="catalogue-label"><i class="fa-solid fa-boxes-stacked nav-icon" aria-hidden="true"></i><span class="nav-text">Produits</span></span><i id="catalogueChevron" class="fa-solid fa-chevron-down catalogue-chevron" aria-hidden="true"></i></button>
+          <div id="catalogueSubmenu" class="catalogue-submenu hidden">
+            <a href="#" class="submenu-link" data-menu-item data-roles="compa,affiliate,partner"><i class="fa-solid fa-circle nav-icon" aria-hidden="true"></i><span class="nav-text">Atributs</span></a>
+            <a href="#" class="submenu-link" data-menu-item data-roles="compa,affiliate,partner"><i class="fa-solid fa-circle nav-icon" aria-hidden="true"></i><span class="nav-text">Marques</span></a>
+            <a href="#" class="submenu-link" data-menu-item data-roles="compa,affiliate,partner"><i class="fa-solid fa-circle nav-icon" aria-hidden="true"></i><span class="nav-text">Catalogues</span></a>
+            <a href="#" class="submenu-link" data-menu-item data-roles="compa,affiliate,partner"><i class="fa-solid fa-circle nav-icon" aria-hidden="true"></i><span class="nav-text">Modèles de produit</span></a>
+            <a href="#" class="submenu-link" data-menu-item data-roles="compa,affiliate,partner"><i class="fa-solid fa-circle nav-icon" aria-hidden="true"></i><span class="nav-text">Produits</span></a>
+            <a href="#" class="submenu-link" data-menu-item data-roles="compa,affiliate,partner"><i class="fa-solid fa-circle nav-icon" aria-hidden="true"></i><span class="nav-text">Produits attribut</span></a>
+            <a href="#" class="submenu-link" data-menu-item data-roles="compa,affiliate,partner"><i class="fa-solid fa-circle nav-icon" aria-hidden="true"></i><span class="nav-text">Types de produit</span></a>
+            <a href="#" class="submenu-link" data-menu-item data-roles="compa,affiliate,partner"><i class="fa-solid fa-circle nav-icon" aria-hidden="true"></i><span class="nav-text">Types de produit/Marques</span></a>
+            <a href="#" class="submenu-link" data-menu-item data-roles="compa,affiliate,partner"><i class="fa-solid fa-circle nav-icon" aria-hidden="true"></i><span class="nav-text">Gamme</span></a>
+            <a href="#" class="submenu-link" data-menu-item data-roles="compa,affiliate,partner"><i class="fa-solid fa-circle nav-icon" aria-hidden="true"></i><span class="nav-text">Gestion des TAC</span></a>
+          </div>
+        </div>
+        <a href="#" class="nav-link" data-menu-item data-roles="compa,affiliate,partner"><i class="fa-solid fa-list-check nav-icon" aria-hidden="true"></i><span class="nav-text">Transactions</span></a>
+        <a href="#" class="nav-link active" data-menu-item data-roles="compa,affiliate,partner" aria-current="page"><i class="fa-solid fa-tags nav-icon" aria-hidden="true"></i><span class="nav-text">Argus</span></a>
+        <a href="#" class="nav-link" data-menu-item data-roles="compa,partner"><i class="fa-solid fa-truck-fast nav-icon" aria-hidden="true"></i><span class="nav-text">Expédition</span></a>
+        <a href="#" class="nav-link" data-menu-item data-roles="compa,partner"><i class="fa-solid fa-file-invoice-dollar nav-icon" aria-hidden="true"></i><span class="nav-text">Facturation</span></a>
+        <a href="#" class="nav-link" data-menu-item data-roles="compa,affiliate"><i class="fa-solid fa-calculator nav-icon" aria-hidden="true"></i><span class="nav-text">Simulateur</span></a>
+        <a href="#" class="nav-link" data-menu-item data-roles="compa"><i class="fa-solid fa-key nav-icon" aria-hidden="true"></i><span class="nav-text">Clé Api</span></a>
+        <a href="#" class="nav-link" data-menu-item data-roles="compa,affiliate,partner"><i class="fa-solid fa-book-open nav-icon" aria-hidden="true"></i><span class="nav-text">Documentation &amp; guides</span></a>
+      </nav>
+      <div class="sidebar-foot">v3.4.12 &bull; Partner Portal</div>
+    </aside>
+    <main class="main-content">
+      <section class="role-card" id="roleCard" aria-live="polite">
+        <span class="card-accent" aria-hidden="true"></span>
+
+          <div class="demo-picker">
+            <i class="fa-solid fa-flask" aria-hidden="true"></i>
+            <label for="roleSelector">Démo — choisir le rôle :</label>
+            <span class="select-wrap">
+              <select id="roleSelector">
+                <option value="compa">CompaRecycle</option>
+                <option value="affiliate">Affilié</option>
+                <option value="partner">Partenaire</option>
+              </select>
+            </span>
+          </div>
+
+        <div class="eyebrow">Aperçu de l’espace</div>
+        <h1 id="roleTitle">CompaRecycle</h1>
+        <p class="role-description" id="roleDescription">Vue administrateur de l’écosystème CompaRecycle et accès aux rubriques de gestion.</p>
+        <div class="role-meta">
+          <div class="meta-panel">
+            <span class="meta-label">Couleur principale du rôle</span>
+            <span class="color-value"><span class="color-swatch" id="roleColorSwatch" aria-hidden="true"></span><code id="roleColorHex">#059669</code><span id="roleColorName">Émeraude</span></span>
+          </div>
+          <div class="meta-panel">
+            <span class="meta-label">Navigation</span>
+            <ul class="nav-legend">
+              <li><i class="fa-solid fa-bars-staggered" aria-hidden="true"></i><span>Menu général <strong>rétractable</strong> (bouton en haut de la barre latérale)</span></li>
+              <li><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Rubriques principales avec icône</span></li>
+              <li><i class="fa-solid fa-circle" aria-hidden="true"></i><span>Sous-rubriques avec un simple point</span></li>
+            </ul>
+          </div>
+        </div>
+        
+      </section>
+    </main>
+  </div>
+  <script>
+    (() => {
+      const roles = {
+        compa: { title: 'CompaRecycle', partner: '', description: '', color: '#059669', colorName: 'Émeraude' },
+        affiliate: { title: 'Affilié', partner: 'Orange Belgique', description: '', color: '#2563eb', colorName: 'Bleu' },
+        partner: { title: 'Partenaire', partner: 'FLiP TECHNOLOGIES', description: '', color: '#8b0836', colorName: 'Ambre' }
+      };
+      const sidebar = document.getElementById('sidebar');
+      const submenu = document.getElementById('catalogueSubmenu');
+      const catalogueToggle = document.getElementById('catalogueToggle');
+      const catalogueChevron = document.getElementById('catalogueChevron');
+      const collapseIcon = document.getElementById('collapseIcon');
+      const sidebarToggle = document.getElementById('sidebarToggle');
+      const userButton = document.getElementById('userMenuBtn');
+      const userDropdown = document.getElementById('userDropdown');
+      const userChevron = document.getElementById('userMenuChevron');
+      const roleSelector = document.getElementById('roleSelector');
+      let isCatalogueExpanded = false;
+
+      function applyRole(roleKey) {
+        const role = roles[roleKey] || roles.compa;
+        document.documentElement.style.setProperty('--accent', role.color);
+        document.getElementById('roleTitle').textContent = role.title;
+        document.getElementById('roleDescription').textContent = role.description;
+        document.getElementById('roleColorHex').textContent = role.color;
+        document.getElementById('roleColorName').textContent = role.colorName;
+        document.getElementById('roleColorSwatch').style.backgroundColor = role.color;
+
+        const partnerName = document.getElementById('partnerName');
+        partnerName.textContent = role.partner.toUpperCase();
+        partnerName.classList.toggle('hidden', !role.partner);
+        document.querySelectorAll('[data-partner-status]').forEach(status => status.classList.toggle('hidden', roleKey !== 'partner'));
+
+        // Le libellé du compte reste ADMINISTRATEUR quel que soit le rôle.
+        document.getElementById('userLabel').textContent = 'ADMINISTRATEUR';
+        document.querySelectorAll('[data-roles]').forEach(item => {
+          const allowedRoles = item.dataset.roles.split(',').map(value => value.trim());
+          item.classList.toggle('hidden', !allowedRoles.includes(roleKey));
+        });
+        if (roleSelector.value !== roleKey) roleSelector.value = roleKey;
+      }
+
+      function setSidebarCollapsed(collapsed) {
+        const mobile = window.matchMedia('(max-width: 520px)').matches;
+        sidebar.classList.toggle('collapsed', collapsed && !mobile);
+        sidebar.classList.toggle('expanded-mobile', !collapsed && mobile);
+        collapseIcon.classList.toggle('rotate-180', collapsed);
+        sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+        if (collapsed) submenu.classList.add('hidden');
+        else if (isCatalogueExpanded) submenu.classList.remove('hidden');
+      }
+
+      roleSelector.addEventListener('change', () => applyRole(roleSelector.value));
+      sidebarToggle.addEventListener('click', () => {
+        const mobile = window.matchMedia('(max-width: 520px)').matches;
+        const collapsed = mobile ? !sidebar.classList.contains('expanded-mobile') : !sidebar.classList.contains('collapsed');
+        setSidebarCollapsed(collapsed);
+      });
+      catalogueToggle.addEventListener('click', () => {
+        const mobile = window.matchMedia('(max-width: 520px)').matches;
+        const collapsed = mobile ? !sidebar.classList.contains('expanded-mobile') : sidebar.classList.contains('collapsed');
+        if (collapsed) setSidebarCollapsed(false);
+        isCatalogueExpanded = !isCatalogueExpanded;
+        submenu.classList.toggle('hidden', !isCatalogueExpanded);
+        catalogueChevron.classList.toggle('rotate-180', isCatalogueExpanded);
+        catalogueToggle.setAttribute('aria-expanded', String(isCatalogueExpanded));
+      });
+      userButton.addEventListener('click', () => {
+        const open = userDropdown.classList.toggle('hidden') === false;
+        userChevron.classList.toggle('rotate-180', open);
+        userButton.setAttribute('aria-expanded', String(open));
+      });
+      document.querySelectorAll('[data-menu-item]').forEach(item => {
+        item.addEventListener('click', event => {
+          event.preventDefault();
+          document.querySelectorAll('[data-menu-item]').forEach(link => {
+            link.classList.remove('active');
+            link.removeAttribute('aria-current');
+          });
+          item.classList.add('active');
+          item.setAttribute('aria-current', 'page');
+        });
+      });
+      window.addEventListener('resize', () => {
+        if (window.matchMedia('(max-width: 520px)').matches) sidebar.classList.remove('collapsed');
+        else sidebar.classList.remove('expanded-mobile');
+      });
+      applyRole(roleSelector.value);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Référentiel des Grades &amp; Icônes — Design System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+
+    <main class="max-w-[1440px] mx-auto px-5 py-10 sm:px-8 lg:px-10 space-y-10">
+
+        <!-- EN-TÊTE -->
+        <header class="border-b border-slate-300 pb-6">
+            <p class="text-xs font-bold tracking-[.2em] uppercase text-emerald-700 mb-2">Design System · Tokens, Badges &amp; Iconographie</p>
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Référentiel des Grades &amp; Icônes Menu</h1>
+            <p class="mt-2.5 max-w-3xl text-sm text-slate-600">
+                Classification visuelle des états esthétiques et fonctionnels, suivie du référentiel des icônes Font Awesome attribuées aux rubriques du menu principal. Cliquez sur un élément pour copier son code HTML prêt à l'emploi.
+            </p>
+        </header>
+
+        <!-- SECTION 1 : GRILLE DES GRADES -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5" aria-labelledby="grades-heading">
+            <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 border-b border-slate-100 pb-3">
+                <h2 id="grades-heading" class="text-lg font-bold text-slate-900">1. Échelle des grades (A à D-)</h2>
+                <span class="text-xs text-slate-500">Classes Tailwind fixes, indépendantes du thème de rôle</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3.5" aria-label="Grades du meilleur au moins bon">
+
+                <!-- Grade A -->
+                <div class="grade-card flex flex-col justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                    <div class="space-y-2.5">
+                        <span data-badge class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800">Grade A</span>
+                        <div class="text-xs leading-snug">
+                            <span class="font-bold text-slate-900 block">Emerald</span>
+                            <code class="text-[11px] text-slate-500 font-mono">bg-emerald-100<br>text-emerald-800</code>
+                        </div>
+                    </div>
+                    <button type="button" data-copy-badge class="w-full py-1.5 px-2.5 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition inline-flex items-center justify-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copier HTML</span>
+                    </button>
+                </div>
+
+                <!-- Grade A- -->
+                <div class="grade-card flex flex-col justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                    <div class="space-y-2.5">
+                        <span data-badge class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-lime-100 text-lime-800">Grade A-</span>
+                        <div class="text-xs leading-snug">
+                            <span class="font-bold text-slate-900 block">Lime</span>
+                            <code class="text-[11px] text-slate-500 font-mono">bg-lime-100<br>text-lime-800</code>
+                        </div>
+                    </div>
+                    <button type="button" data-copy-badge class="w-full py-1.5 px-2.5 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition inline-flex items-center justify-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copier HTML</span>
+                    </button>
+                </div>
+
+                <!-- Grade B -->
+                <div class="grade-card flex flex-col justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                    <div class="space-y-2.5">
+                        <span data-badge class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-yellow-100 text-yellow-800">Grade B</span>
+                        <div class="text-xs leading-snug">
+                            <span class="font-bold text-slate-900 block">Yellow</span>
+                            <code class="text-[11px] text-slate-500 font-mono">bg-yellow-100<br>text-yellow-800</code>
+                        </div>
+                    </div>
+                    <button type="button" data-copy-badge class="w-full py-1.5 px-2.5 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition inline-flex items-center justify-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copier HTML</span>
+                    </button>
+                </div>
+
+                <!-- Grade C -->
+                <div class="grade-card flex flex-col justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                    <div class="space-y-2.5">
+                        <span data-badge class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-800">Grade C</span>
+                        <div class="text-xs leading-snug">
+                            <span class="font-bold text-slate-900 block">Amber</span>
+                            <code class="text-[11px] text-slate-500 font-mono">bg-amber-100<br>text-amber-800</code>
+                        </div>
+                    </div>
+                    <button type="button" data-copy-badge class="w-full py-1.5 px-2.5 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition inline-flex items-center justify-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copier HTML</span>
+                    </button>
+                </div>
+
+                <!-- Grade C- -->
+                <div class="grade-card flex flex-col justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                    <div class="space-y-2.5">
+                        <span data-badge class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-100 text-orange-800">Grade C-</span>
+                        <div class="text-xs leading-snug">
+                            <span class="font-bold text-slate-900 block">Orange</span>
+                            <code class="text-[11px] text-slate-500 font-mono">bg-orange-100<br>text-orange-800</code>
+                        </div>
+                    </div>
+                    <button type="button" data-copy-badge class="w-full py-1.5 px-2.5 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition inline-flex items-center justify-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copier HTML</span>
+                    </button>
+                </div>
+
+                <!-- Grade D -->
+                <div class="grade-card flex flex-col justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                    <div class="space-y-2.5">
+                        <span data-badge class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-orange-200 text-orange-900">Grade D</span>
+                        <div class="text-xs leading-snug">
+                            <span class="font-bold text-slate-900 block">Orange soutenu</span>
+                            <code class="text-[11px] text-slate-500 font-mono">bg-orange-200<br>text-orange-900</code>
+                        </div>
+                    </div>
+                    <button type="button" data-copy-badge class="w-full py-1.5 px-2.5 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition inline-flex items-center justify-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copier HTML</span>
+                    </button>
+                </div>
+
+                <!-- Grade D- -->
+                <div class="grade-card flex flex-col justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
+                    <div class="space-y-2.5">
+                        <span data-badge class="inline-flex px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-100 text-rose-800">Grade D-</span>
+                        <div class="text-xs leading-snug">
+                            <span class="font-bold text-slate-900 block">Rose</span>
+                            <code class="text-[11px] text-slate-500 font-mono">bg-rose-100<br>text-rose-800</code>
+                        </div>
+                    </div>
+                    <button type="button" data-copy-badge class="w-full py-1.5 px-2.5 rounded-lg bg-white border border-slate-200 hover:border-slate-300 text-[11px] font-semibold text-slate-600 hover:text-slate-900 transition inline-flex items-center justify-center gap-1.5">
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copier HTML</span>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 2 : ICÔNES DES RUBRIQUES DU MENU PRINCIPAL -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-8" aria-labelledby="menu-icons-heading">
+            <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 border-b border-slate-100 pb-3">
+                <h2 id="menu-icons-heading" class="text-lg font-bold text-slate-900">2. Icônes des rubriques du menu principal</h2>
+                <span class="text-xs text-slate-500">Font Awesome 6 · Cliquez sur une ligne pour copier la balise &lt;i&gt;</span>
+            </div>
+
+            <!-- SOUS-SECTION A : RUBRIQUES PRINCIPALES (NIVEAU 1) -->
+            <div class="space-y-3">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Rubriques principales (Niveau 1)</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+
+                    <button type="button" data-copy-icon="fa-solid fa-chart-column" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-chart-column text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Statistiques</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-chart-column</code>
+                        </div>
+                    </button>
+
+                    <button type="button" data-copy-icon="fa-solid fa-screwdriver-wrench" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-screwdriver-wrench text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Administration</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-screwdriver-wrench</code>
+                        </div>
+                    </button>
+
+                    <button type="button" data-copy-icon="fa-solid fa-store" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-store text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Gestion des affiliés</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-store</code>
+                        </div>
+                    </button>
+
+                    <button type="button" data-copy-icon="fa-solid fa-building" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-building text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Gestion des partenaires</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-building</code>
+                        </div>
+                    </button>
+
+                    <button type="button" data-copy-icon="fa-solid fa-boxes-stacked" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-boxes-stacked text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Produits</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-boxes-stacked</code>
+                        </div>
+                    </button>
+
+                    <button type="button" data-copy-icon="fa-solid fa-address-book" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-address-book text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Customers</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-address-book</code>
+                        </div>
+                    </button>
+
+                    <button type="button" data-copy-icon="fa-solid fa-euro-sign" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-euro-sign text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Relevé de prix</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-euro-sign</code>
+                        </div>
+                    </button>
+
+                    <button type="button" data-copy-icon="fa-solid fa-arrow-right-arrow-left" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-arrow-right-arrow-left text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Liste des transactions</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-arrow-right-arrow-left</code>
+                        </div>
+                    </button>
+
+                    <button type="button" data-copy-icon="fa-solid fa-money-bill-transfer" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-money-bill-transfer text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Règlements Clients</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-money-bill-transfer</code>
+                        </div>
+                    </button>
+
+                    <button type="button" data-copy-icon="fa-solid fa-gift" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-gift text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Règlements Bonus</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-gift</code>
+                        </div>
+                    </button>
+
+                    <button type="button" data-copy-icon="fa-solid fa-file-invoice-dollar" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-file-invoice-dollar text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Facturation Partenaires</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-file-invoice-dollar</code>
+                        </div>
+                    </button>
+
+                    <button type="button" data-copy-icon="fa-solid fa-file-invoice" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-file-invoice text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Facturation Affiliés</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-file-invoice</code>
+                        </div>
+                    </button>
+
+                    <button type="button" data-copy-icon="fa-solid fa-landmark" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-landmark text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Facturation Financier</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-landmark</code>
+                        </div>
+                    </button>
+
+                    <button type="button" data-copy-icon="fa-solid fa-calculator" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-calculator text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Simulation de grade</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-calculator</code>
+                        </div>
+                    </button>
+
+                    <button type="button" data-copy-icon="fa-solid fa-images" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-images text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Médias</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-images</code>
+                        </div>
+                    </button>
+
+                    <button type="button" data-copy-icon="fa-solid fa-book-bookmark" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-book-bookmark text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Livre de police</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-book-bookmark</code>
+                        </div>
+                    </button>
+
+                    <button type="button" data-copy-icon="fa-solid fa-user-slash" class="icon-item group flex items-center gap-3.5 p-3 rounded-xl border border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-emerald-300 hover:shadow-sm transition text-left">
+                        <span class="w-9 h-9 rounded-lg bg-white border border-slate-200 group-hover:bg-emerald-50 group-hover:border-emerald-200 text-slate-700 group-hover:text-emerald-700 flex items-center justify-center shrink-0 transition">
+                            <i class="fa-solid fa-user-slash text-sm"></i>
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <span class="text-xs font-bold text-slate-900 block truncate">Gestion des listes noires</span>
+                            <code class="text-[11px] font-mono text-slate-400 group-hover:text-emerald-700 block truncate">fa-user-slash</code>
+                        </div>
+                    </button>
+
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            /* Copie des badges de grades */
+            document.querySelectorAll('.grade-card').forEach(function (card) {
+                const badge = card.querySelector('[data-badge]');
+                const btn = card.querySelector('[data-copy-badge]');
+                if (!badge || !btn) return;
+
+                const defaultHtml = btn.innerHTML;
+                btn.addEventListener('click', function () {
+                    const clone = badge.cloneNode(true);
+                    clone.removeAttribute('data-badge');
+                    const snippet = clone.outerHTML.replace(/\s+/g, ' ').trim();
+
+                    if (navigator.clipboard) {
+                        navigator.clipboard.writeText(snippet).then(function () {
+                            btn.innerHTML = '<i class="fa-solid fa-check text-emerald-600"></i> <span class="text-emerald-700 font-bold">Copié !</span>';
+                            setTimeout(function () {
+                                btn.innerHTML = defaultHtml;
+                            }, 1500);
+                        });
+                    }
+                });
+            });
+
+            /* Copie des icônes du menu principal */
+            document.querySelectorAll('[data-copy-icon]').forEach(function (item) {
+                const iconClass = item.getAttribute('data-copy-icon');
+                const codeEl = item.querySelector('code');
+                if (!iconClass || !codeEl) return;
+
+                const defaultCodeText = codeEl.textContent;
+                item.addEventListener('click', function () {
+                    const snippet = `<i class="${iconClass}"></i>`;
+                    if (navigator.clipboard) {
+                        navigator.clipboard.writeText(snippet).then(function () {
+                            codeEl.textContent = '✓ Balise HTML copiée';
+                            codeEl.classList.add('text-emerald-700', 'font-bold');
+                            setTimeout(function () {
+                                codeEl.textContent = defaultCodeText;
+                                codeEl.classList.remove('text-emerald-700', 'font-bold');
+                            }, 1400);
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
