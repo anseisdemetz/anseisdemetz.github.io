@@ -129,11 +129,13 @@ tailwind.config = {
         <div><label class="label">Version NL</label><input id="cNL" type="text" class="input"></div>
         <div><label class="label">Version SV</label><input id="cSV" type="text" class="input"></div>
         <div><label class="label">Version FI</label><input id="cFI" type="text" class="input"></div>
-        <div><label class="label">Catégorie *</label>
-          <select id="cCat" class="input" required>
-            <option>Mobile</option><option>Tablette</option><option>Écouteur</option><option>Ordinateur</option><option>Appareil photo</option>
-          </select>
-        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <label class="label">Catégorie *</label>
+        <select id="cCat" class="input" required>
+          <option>Mobile</option><option>Tablette</option><option>Écouteur</option><option>Ordinateur</option><option>Appareil photo</option>
+        </select>
       </div>
       <!-- Dans la modale code, à la place des 5 selects -->
       <div>
@@ -193,22 +195,6 @@ tailwind.config = {
         </thead>
         <tbody id="affBody" class="divide-y divide-slate-100"></tbody>
       </table>
-    </div>
-  </div>
-</div>
-
-<!-- ============ MODAL IMPORT CSV ============ -->
-<div id="modalImport" class="modal hidden">
-  <div class="modal-card max-w-2xl">
-    <div class="flex justify-between items-center border-b border-slate-200 pb-3 mb-4">
-      <h2 class="text-lg font-bold">📥 Importer un fichier CSV</h2>
-      <button onclick="closeModal('modalImport')" class="text-slate-400 hover:text-slate-600 text-xl">✕</button>
-    </div>
-    <p class="text-sm text-slate-500 mb-3">Collez le contenu du CSV (séparateur « ; »). Les lignes seront fusionnées par ID.</p>
-    <textarea id="csvText" class="input font-mono text-xs h-56" placeholder="Iddiagnostic type;Numéro du code;Affilié;Label diagnostic FR;..."></textarea>
-    <div class="flex justify-end gap-3 pt-4">
-      <button onclick="closeModal('modalImport')" class="btn-secondary">Annuler</button>
-      <button onclick="importCSV()" class="btn-primary">Importer</button>
     </div>
   </div>
 </div>

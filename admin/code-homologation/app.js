@@ -7,9 +7,18 @@ const STORE_KEY = 'homologation_codes_v1';
 const RULES_KEY = 'homologation_rules_v1';
 const AFFILIATES = ['Auchan', 'Carrefour', 'Orange', 'Blooo'];
 const CATEGORIES = ['Mobile', 'Tablette', 'Écouteur', 'Ordinateur', 'Appareil photo'];
-
-// Combination de référence (constante métier)
+const LANGS = [
+  { key: 'fr', label: 'Français (défaut)' },
+  { key: 'en', label: 'English' },
+  { key: 'de', label: 'Deutsch' },
+  { key: 'nl', label: 'Nederlands' },
+  { key: 'sv', label: 'Svenska' },
+  { key: 'fi', label: 'Suomi' },
+];
 const COMBINAISON_DEFAUT = 'BBAAA'; // 5 positions
+
+let codes = (JSON.parse(localStorage.getItem(STORE_KEY)) || seedData()).map(migrerAncienFormat);
+let rules = JSON.parse(localStorage.getItem(RULES_KEY)) || {}; // rules[affilié][catégorie][idCode] = {exclClient, exclAI}
 
 function renderImpactCell(code) {
   const result = calculerCombinaison(migrerAncienFormat(code));
@@ -39,7 +48,6 @@ function migrerAncienFormat(code) {
   return code;
 }
 
-/* ---------- Données initiales (extrait du CSV) ---------- */
 function seedData() {
   const raw = [
     [4002,'1010 - Pièce d\'identité manquante ou illisible','Administratif','Missing or illegible identity document','Fehlender oder unleserlicher Identitätsnachweis','Fehlender oder unleserlicher Ausweis','BBAAA','Non','Non'],
@@ -75,14 +83,12 @@ function seedData() {
   }));
 }
 
-// Mapping Type de code → Groupe attendu
 function mapGroupe(type) {
   if (type === 'Administratif') return 'Administratif';
   if (type === 'Pré-diagnostic') return 'Cosmétique';
   return 'Fonctionnel'; // Diagnostic
 }
 
-// Catégorie déduite grossièrement des gammes de codes (modifiable ensuite)
 function mapCategorie(id, code) {
   const n = parseInt(code);
   if (n >= 3000 && n < 3500) return 'Mobile';
@@ -91,7 +97,6 @@ function mapCategorie(id, code) {
   return 'Mobile';
 }
 
-/** Normalise les catégories en mémoire, y compris les anciens enregistrements `cat`. */
 function normaliserCategories(code) {
   if (!Array.isArray(code.categories)) {
     code.categories = typeof code.cat === 'string' ? [code.cat] : [];
@@ -115,7 +120,6 @@ function setSelectedCategories(selected) {
   });
 }
 
-/** Remplace le sélecteur simple existant par des cases à cocher multi-catégories. */
 function buildCategoryCheckboxes() {
   const oldSelect = document.getElementById('cCat');
   if (!oldSelect) return;
@@ -134,9 +138,72 @@ function buildCategoryCheckboxes() {
   setSelectedCategories([CATEGORIES[0]]);
 }
 
-/* ---------- Chargement / sauvegarde ---------- */
-let codes = (JSON.parse(localStorage.getItem(STORE_KEY)) || seedData()).map(migrerAncienFormat);
-let rules = JSON.parse(localStorage.getItem(RULES_KEY)) || {}; // rules[affilié][catégorie][idCode] = {exclClient, exclAI}
+function buildLanguageTabs() {
+  const fields = LANGS.map(l => document.getElementById('c' + l.key.toUpperCase()))
+    .filter(Boolean);
+  if (fields.length < 2) return;
+
+  // Chaque champ de langue : on remonte au conteneur qui l'englobe (label/div)
+  let wrappers = fields.map(f => f.closest('label, div') || f);
+
+  // Dédoublonnage : plusieurs champs peuvent partager le même conteneur
+  wrappers = [...new Set(wrappers)];
+
+  // 1) Conteneur dédié aux langues, en colonne, pleine largeur
+  const langContainer = document.createElement('div');
+  langContainer.id = 'langFieldsContainer';
+  langContainer.className = 'col-span-2 flex flex-col';
+
+  // 2) Barre d'onglets
+  const bar = document.createElement('div');
+  bar.id = 'langTabs';
+  bar.className = 'flex flex-wrap gap-1 border-b border-slate-200 mb-3';
+  bar.setAttribute('role', 'tablist');
+  bar.innerHTML = LANGS.map((l, i) => `
+    <button type="button" role="tab" data-lang="${l.key}"
+            class="lang-tab px-3 py-1.5 text-sm font-medium rounded-t-lg border-b-2
+                   ${i === 0
+                     ? 'border-primary-600 text-primary-700 bg-primary-50'
+                     : 'border-transparent text-slate-500 hover:text-slate-700'}">
+      ${l.label}</button>`).join('');
+  langContainer.appendChild(bar);
+
+  // 3) Les champs de langue sont déplacés DANS le conteneur dédié
+  wrappers.forEach(w => langContainer.appendChild(w));
+
+  // 4) Le conteneur est inséré juste avant le bloc des catégories
+  const catBlock = document.getElementById('categoryCheckboxes');
+  if (catBlock) {
+    // On remonte au conteneur de plus haut niveau du bloc catégories
+    const catAnchor = catBlock.closest('label, div') || catBlock;
+    catAnchor.parentNode.insertBefore(langContainer, catAnchor);
+  } else {
+    langContainer.parentNode; // sécurité
+    wrappers[0].parentNode.insertBefore(langContainer, wrappers[0]);
+  }
+
+  function showLang(key) {
+    LANGS.forEach(l => {
+      const field = document.getElementById('c' + l.key.toUpperCase());
+      const wrap = field?.closest('label, div');
+      if (wrap) wrap.classList.toggle('hidden', l.key !== key);
+    });
+    bar.querySelectorAll('.lang-tab').forEach(tab => {
+      const active = tab.dataset.lang === key;
+      tab.className = 'lang-tab px-3 py-1.5 text-sm font-medium rounded-t-lg border-b-2 ' +
+        (active
+          ? 'border-primary-600 text-primary-700 bg-primary-50'
+          : 'border-transparent text-slate-500 hover:text-slate-700');
+    });
+  }
+
+  bar.addEventListener('click', e => {
+    const tab = e.target.closest('.lang-tab');
+    if (tab) showLang(tab.dataset.lang);
+  });
+
+  showLang('fr');
+}
 
 function save() {
   localStorage.setItem(STORE_KEY, JSON.stringify(codes));
@@ -153,12 +220,8 @@ function toast(msg) {
 
 function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-document.querySelectorAll('.modal').forEach(m =>
-  m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); }));
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); }));
 
-/* =====================================================================
-   A01 — TABLEAU DES CODES
-===================================================================== */
 function getFiltered() {
   const q = fSearch.value.toLowerCase();
   const g = fGroup.value, c = fCat.value, p = fPhoto.value, qu = fQuar.value;
@@ -261,9 +324,6 @@ function deleteCode(id) {
   save(); renderTable(); toast('Code supprimé');
 }
 
-/* =====================================================================
-   A02 — RÈGLES PAR AFFILIÉ / CATÉGORIE
-===================================================================== */
 function openAffiliates() { openModal('modalAff'); renderAffRules(); }
 
 function getRule(aff, cat, codeId) {
@@ -323,7 +383,6 @@ function ensureBulkApplyUI() {
   table.parentNode.insertBefore(block, table);
 }
 
-/** Applique le paramètre sélectionné à tous les codes de la catégorie active. */
 function applyBulkRule() {
   const aff = affSelect.value, cat = affCat.value;
   const field = document.getElementById('bulkRuleField')?.value;
@@ -350,34 +409,6 @@ function resetAffCat() {
   if (rules[aff]?.[cat]) { delete rules[aff][cat]; save(); renderAffRules(); toast('↺ Vue réinitialisée'); }
 }
 
-/* =====================================================================
-   IMPORT CSV
-===================================================================== */
-function openImport() { openModal('modalImport'); }
-
-function importCSV() {
-  const lines = csvText.value.trim().split('\n').filter(l => l.trim());
-  let added = 0, updated = 0;
-  lines.forEach(line => {
-    // Le header CSV est répété par ligne : on retire le préfixe s'il existe
-    let clean = line.replace(/^.*?ID utilisateur derniere modification:\s*/s, '').trim();
-    const p = clean.split(';').map(s => s.trim());
-    if (p.length < 8 || isNaN(parseInt(p[0]))) return;
-    const id = parseInt(p[0]);
-    const rec = {
-      id, code: p[1], groupe: mapGroupe(p[7]), categories: [mapCategorie(id, p[1])],
-      fr: p[3], nl: p[4], en: p[5], de: p[6], sv: '', fi: '',
-      impacts: combinationToImpacts(/^[ABCD]{5}$/.test(p[13] || '') ? p[13] : COMBINAISON_DEFAUT),
-      photo: p[16] || 'Non', quarantaine: p[17] || 'Non',
-    };
-    const idx = codes.findIndex(c => c.id === id);
-    if (idx >= 0) { codes[idx] = rec; updated++; } else { codes.push(rec); added++; }
-  });
-  save(); renderTable(); closeModal('modalImport');
-  toast(`📥 Import : ${added} ajouté(s), ${updated} mis à jour`);
-}
-
-/** Applique les impacts d'un code à la combinaison de référence. */
 function calculerCombinaison(code, base = COMBINAISON_DEFAUT) {
   const chars = base.split('');
   (code.impacts || []).forEach(({ position, valeur }) => {
@@ -442,5 +473,7 @@ function buildImpactSelectors() {
 
 /* ---------- Init ---------- */
 buildCategoryCheckboxes();
+buildLanguageTabs();
 buildImpactSelectors();
 renderTable();
+
