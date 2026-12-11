@@ -189,7 +189,7 @@
                     </div>
                     <div>
                         <h3 class="text-sm font-bold text-slate-800">Chargement manuel requis</h3>
-                        <p class="text-xs text-slate-500">Sélectionnez le fichier <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded text-indigo-600 font-mono">response.json</code> local</p>
+                        <p class="text-xs text-slate-500">Sélectionnez le fichier <code class="bg-white border border-slate-200 px-1.5 py-0.5 rounded text-indigo-600 font-mono">devices_grouped.json</code> local</p>
                     </div>
                 </div>
                 <label class="cursor-pointer gradient-btn text-white text-xs font-semibold px-5 py-3 rounded-xl flex items-center gap-2 shadow-md hover:scale-105 active:scale-95 transition-all">
@@ -220,7 +220,7 @@
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                         <i class="fa-solid fa-magnifying-glass text-xs"></i>
                     </div>
-                    <input type="text" id="searchInput" placeholder="Rechercher par nom de produit..." onkeyup="applyFilters()" disabled class="glass-input w-full pl-10 pr-4 py-3 rounded-xl text-sm placeholder-slate-400 disabled:opacity-50 disabled:cursor-not-allowed font-medium">
+                    <input type="text" id="searchInput" placeholder="Nom du produit (2 caractères min.)" oninput="applyFilters()" disabled class="glass-input w-full pl-10 pr-4 py-3 rounded-xl text-sm placeholder-slate-400 disabled:opacity-50 disabled:cursor-not-allowed font-medium">
                 </div>
 
             </div>
@@ -231,7 +231,7 @@
                     <i class="fa-solid fa-filter text-indigo-500"></i>
                     Résultats de recherche
                 </span>
-                <span id="resultsCount" class="font-mono text-indigo-700 bg-indigo-50 px-3 py-1 rounded-lg border border-indigo-100 font-semibold shadow-xs">0 produit(s) trouvé(s)</span>
+                <span id="resultsCount" class="font-mono text-indigo-700 bg-indigo-50 px-3 py-1 rounded-lg border border-indigo-100 font-semibold shadow-xs">En attente d'une recherche</span>
             </div>
         </section>
 
@@ -239,7 +239,8 @@
             
             <!-- Product Catalog Results Box -->
             <div id="searchResults" class="lg:col-span-5 max-h-[520px] overflow-y-auto space-y-2 pr-1 hidden transition-all">
-                <!-- Product item cards dynamically rendered here -->
+                <p id="resultsCapNote" class="hidden text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2"></p>
+                <div id="productList" class="space-y-2"></div>
             </div>
 
             <!-- Empty State Placeholder when no product selected -->
@@ -248,7 +249,15 @@
                     <i class="fa-solid fa-box-open"></i>
                 </div>
                 <p class="font-bold text-slate-700 text-base">Aucun produit sélectionné</p>
-                <p class="text-xs text-slate-500 max-w-sm mx-auto">Veuillez charger la base de données ou effectuer une recherche pour sélectionner un appareil mobile.</p>
+                <p class="text-xs text-slate-500 max-w-sm mx-auto">Choisissez une marque ou saisissez au moins 2 caractères pour afficher les smartphones, téléphones et tablettes.</p>
+            </div>
+
+            <div id="selectPrompt" class="lg:col-span-7 glass-panel rounded-2xl p-12 text-center text-slate-500 space-y-3 shadow-glass-sm hidden">
+                <div class="w-16 h-16 rounded-2xl bg-indigo-50/80 mx-auto flex items-center justify-center text-indigo-400 text-2xl border border-indigo-100 shadow-inner">
+                    <i class="fa-solid fa-hand-pointer"></i>
+                </div>
+                <p class="font-bold text-slate-700 text-base">Choisissez un appareil</p>
+                <p class="text-xs text-slate-500 max-w-sm mx-auto">Sélectionnez un modèle dans la liste pour générer ou vérifier des IMEI.</p>
             </div>
 
             <!-- Product Detail Card & Generator Options -->
@@ -274,6 +283,8 @@
                             </label>
                             <span id="tacCountBadge" class="text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-full">0 TAC</span>
                         </div>
+                        <select id="tacSelect" class="glass-input w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 mb-2"></select>
+                        <p id="tacInvalidNote" class="hidden text-xs font-medium text-amber-800 mb-2"></p>
                         <div class="bg-slate-50/90 border border-slate-200/80 rounded-xl p-3 max-h-[110px] overflow-y-auto">
                             <div id="tacList" class="flex flex-wrap gap-2"></div>
                         </div>
@@ -289,9 +300,20 @@
                         <input type="number" id="imeiQuantity" value="5" min="1" max="1000" class="glass-input px-3 py-2 rounded-xl text-sm w-full sm:w-28 text-center font-mono font-bold text-indigo-900 border-indigo-200">
                     </div>
 
-                    <button onclick="generateAndLogIMEIs()" class="w-full gradient-btn text-white font-bold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer text-sm">
+                    <button type="button" onclick="generateAndLogIMEIs()" class="w-full gradient-btn text-white font-bold py-3.5 px-6 rounded-xl shadow-md flex items-center justify-center gap-2 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer text-sm">
                         <i class="fa-solid fa-bolt-lightning text-amber-300"></i> Générer les IMEI
                     </button>
+                </div>
+
+                <div class="bg-slate-50/80 rounded-2xl p-4 border border-slate-200/80 space-y-3">
+                    <label for="imeiCheckInput" class="text-xs font-bold text-slate-700 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-indigo-600"></i> Vérifier un IMEI
+                    </label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="imeiCheckInput" inputmode="numeric" autocomplete="off" placeholder="15 chiffres" onkeydown="if (event.key === 'Enter') validateImeiInput()" class="glass-input flex-1 px-3 py-2.5 rounded-xl text-sm font-mono tracking-wide text-slate-800">
+                        <button type="button" onclick="validateImeiInput()" class="gradient-btn text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-sm">Vérifier</button>
+                    </div>
+                    <p id="imeiCheckResult" class="text-xs font-medium text-slate-500">Collez un IMEI pour contrôler la clé de Luhn et le TAC du modèle affiché.</p>
                 </div>
 
                 <!-- Terminal / Console Output -->
@@ -311,7 +333,10 @@
         let selectedProduct = null;
         let generatedImeiList = [];
 
-        // Helper universal Getters pour supporter les 2 formats JSON (Ancien & Nouveau)
+        const RESULT_LIMIT = 50;
+        const MIN_QUERY_LENGTH = 2;
+        const MAX_IMEI_QUANTITY = 1000;
+
         function getBrand(item) {
             return item["Marque"] || item.manufacturer || 'Marque N/A';
         }
@@ -324,9 +349,53 @@
             return item["Catégorie"] || item.type || 'Mobile';
         }
 
-        function getTacList(item) {
-            const list = item["Référence GSX"] || item.Tac || item.tac;
-            return Array.isArray(list) ? list : [];
+        function isTargetCategory(item) {
+            const category = getType(item).toLowerCase();
+            return category === 'smartphone'
+                || category === 'tablet'
+                || category.includes('mobile phone');
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getTacEntries(item) {
+            const details = item.TAC_Details || item.tac_details;
+            let raw = [];
+
+            if (Array.isArray(details) && details.length > 0) {
+                raw = details.map(detail => ({
+                    tac: String(detail.TAC || detail.tac || '').trim(),
+                    label: detail.GSMA_MarketingName || detail.GSMA_ModelName || detail.Standardised_MarketingName || ''
+                }));
+            } else {
+                const list = item["Référence GSX"] || item.Tac || item.tac;
+                raw = (Array.isArray(list) ? list : []).map(tac => ({
+                    tac: String(tac).trim(),
+                    label: ''
+                }));
+            }
+
+            const seen = new Set();
+            return raw.filter(entry => {
+                if (!entry.tac || seen.has(entry.tac)) return false;
+                seen.add(entry.tac);
+                return true;
+            });
+        }
+
+        function isValidTac(tac) {
+            return /^\d{8}$/.test(String(tac));
+        }
+
+        function getValidTacEntries(item) {
+            return getTacEntries(item).filter(entry => isValidTac(entry.tac));
         }
 
         // UI Toast Helper
@@ -374,7 +443,7 @@
             }
         }
 
-        // 1. Automatic response.json fetch
+        // Chargement de ../catalogue/data/devices_grouped.json
         async function loadLocalJson() {
             updateStatusBadge('loading', 'Chargement du JSON...');
             
@@ -393,7 +462,7 @@
                 
                 const statusDiv = document.getElementById('statusMessage');
                 statusDiv.className = 'rounded-2xl p-4 text-xs font-semibold flex items-center justify-between border border-rose-200 bg-rose-50/80 text-rose-800 shadow-xs';
-                statusDiv.innerHTML = `<span class="flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-rose-500 text-sm"></i> Impossible de charger le fichier JSON automatiquement.</span>`;
+                statusDiv.innerHTML = `<span class="flex items-center gap-2"><i class="fa-solid fa-triangle-exclamation text-rose-500 text-sm"></i> Impossible de charger devices_grouped.json automatiquement.</span>`;
                 statusDiv.classList.remove('hidden');
 
                 document.getElementById('filePickerContainer').classList.remove('hidden');
@@ -421,25 +490,32 @@
 
         function processData(data) {
             const rawList = data.results || (Array.isArray(data) ? data : []);
+            selectedProduct = null;
+            generatedImeiList = [];
 
             if (!rawList || rawList.length === 0) {
-                updateStatusBadge('error', 'JSON Vide');
+                catalogProducts = [];
+                populateBrandDropdown();
+                updateStatusBadge('error', 'JSON vide');
+                applyFilters();
                 return;
             }
 
-            // Filtrage hybride compatible avec l'ancien et le nouveau JSON
             catalogProducts = rawList.filter(item => {
-                const category = getType(item).toLowerCase();
-                const isMobileOrSmartphone = category === "mobile" || category === "smartphone";
-                
                 const isImeiRequired = String(item.is_imei_required || "yes").toLowerCase() !== "no";
-                const tacs = getTacList(item);
-
-                return isMobileOrSmartphone && isImeiRequired && tacs.length > 0;
+                return isTargetCategory(item) && isImeiRequired && getValidTacEntries(item).length > 0;
             });
 
-            updateStatusBadge('success', `${catalogProducts.length} Mobiles prêts`);
-            showToast(`${catalogProducts.length} produits mobiles chargés avec succès`);
+            if (catalogProducts.length === 0) {
+                populateBrandDropdown();
+                updateStatusBadge('error', 'Aucun appareil éligible');
+                showToast("Aucun smartphone, téléphone ou tablette avec un TAC valide.", true);
+                applyFilters();
+                return;
+            }
+
+            updateStatusBadge('success', `${catalogProducts.length} appareils prêts`);
+            showToast(`${catalogProducts.length} appareils chargés`);
 
             populateBrandDropdown();
             enableInputs();
@@ -479,106 +555,192 @@
         }
 
         function createSingleIMEI(tac) {
-            let cleanTac = String(tac).padStart(8, '0').slice(0, 8);
-            let snr = Math.floor(100000 + Math.random() * 900000).toString();
-            let first14 = cleanTac + snr;
-            let checkDigit = calculateLuhnCheckDigit(first14);
-            return first14 + checkDigit;
+            const serial = Math.floor(Math.random() * 1000000).toString().padStart(6, '0');
+            const first14 = String(tac) + serial;
+            return first14 + calculateLuhnCheckDigit(first14);
+        }
+
+        function createUniqueImeis(tacs, quantity) {
+            const generated = [];
+            const seen = new Set();
+            let cursor = 0;
+            let attempts = 0;
+            const maxAttempts = quantity * 50;
+
+            while (generated.length < quantity && attempts < maxAttempts) {
+                attempts += 1;
+                const tac = tacs[cursor % tacs.length];
+                const imei = createSingleIMEI(tac);
+                if (seen.has(imei)) continue;
+                seen.add(imei);
+                generated.push(imei);
+                cursor += 1;
+            }
+
+            return generated.length === quantity ? generated : null;
+        }
+
+        function imeiPassesLuhn(imei) {
+            if (!/^\d{15}$/.test(imei)) return false;
+            return calculateLuhnCheckDigit(imei.slice(0, 14)) === Number(imei.charAt(14));
+        }
+
+        function hasSearchCriteria() {
+            const selectedBrand = document.getElementById('manufacturerFilter').value;
+            const query = document.getElementById('searchInput').value.trim();
+            return Boolean(selectedBrand) || query.length >= MIN_QUERY_LENGTH;
         }
 
         function applyFilters() {
             const selectedBrand = document.getElementById('manufacturerFilter').value;
             const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const active = hasSearchCriteria();
 
-            const filtered = catalogProducts.filter(p => {
-                const brand = getBrand(p);
-                const name = getProductName(p);
-
-                const matchBrand = !selectedBrand || brand === selectedBrand;
-                const matchQuery = !query || name.toLowerCase().includes(query);
-
-                return matchBrand && matchQuery;
-            });
-
-            renderList(filtered);
-        }
-
-        function renderList(products) {
-            const resultsDiv = document.getElementById('searchResults');
-            const countDiv = document.getElementById('resultsCount');
-            const emptyState = document.getElementById('emptyCatalogState');
-            
-            resultsDiv.innerHTML = '';
-            countDiv.innerText = `${products.length} produit(s) affiché(s)`;
-
-            if (products.length === 0) {
-                resultsDiv.classList.add('hidden');
-                if (!selectedProduct) {
-                    emptyState.classList.remove('hidden');
-                }
+            if (!active) {
+                renderList([], { active: false, total: 0 });
                 return;
             }
 
-            if (selectedProduct) {
-                emptyState.classList.add('hidden');
-            } else {
-                emptyState.classList.remove('hidden');
-            }
-
-            products.forEach(p => {
-                const name = getProductName(p);
-                const brand = getBrand(p);
-                const isSelected = selectedProduct && getProductName(selectedProduct) === name;
-
-                const item = document.createElement('div');
-                item.className = `glass-card p-4 rounded-xl cursor-pointer flex items-center justify-between border transition-all ${
-                    isSelected 
-                    ? 'border-indigo-500 bg-indigo-50/90 text-indigo-950 font-semibold shadow-glass-sm ring-1 ring-indigo-400' 
-                    : 'border-slate-200/80 text-slate-700 hover:border-indigo-300 hover:bg-white/80'
-                }`;
-                
-                item.innerHTML = `
-                    <div class="flex items-center gap-3 overflow-hidden">
-                        <div class="w-8 h-8 rounded-lg ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'} flex items-center justify-center shrink-0 text-xs shadow-xs">
-                            <i class="fa-solid fa-mobile-button"></i>
-                        </div>
-                        <div class="truncate">
-                            <div class="text-xs ${isSelected ? 'text-indigo-600' : 'text-slate-400'} font-bold truncate">${brand}</div>
-                            <div class="text-sm font-semibold text-slate-800 truncate">${name}</div>
-                        </div>
-                    </div>
-                    <i class="fa-solid fa-chevron-right text-xs ${isSelected ? 'text-indigo-600' : 'text-slate-300'}"></i>
-                `;
-                item.onclick = () => selectProduct(p);
-                resultsDiv.appendChild(item);
+            const filtered = catalogProducts.filter(product => {
+                const matchBrand = !selectedBrand || getBrand(product) === selectedBrand;
+                const matchQuery = !query || getProductName(product).toLowerCase().includes(query);
+                return matchBrand && matchQuery;
             });
 
-            resultsDiv.classList.remove('hidden');
+            renderList(filtered.slice(0, RESULT_LIMIT), { active: true, total: filtered.length });
+        }
+
+        function renderList(products, meta) {
+            const listDiv = document.getElementById('productList');
+            const capNote = document.getElementById('resultsCapNote');
+            const countDiv = document.getElementById('resultsCount');
+            listDiv.replaceChildren();
+
+            if (!meta.active) {
+                countDiv.textContent = "En attente d'une recherche";
+                capNote.classList.add('hidden');
+            } else if (meta.total === 0) {
+                countDiv.textContent = '0 produit';
+                capNote.classList.add('hidden');
+                const empty = document.createElement('p');
+                empty.className = 'text-sm text-slate-500 text-center py-8 px-4';
+                empty.textContent = 'Aucun produit ne correspond.';
+                listDiv.appendChild(empty);
+            } else {
+                const shown = products.length;
+                countDiv.textContent = meta.total > shown
+                    ? `${shown} affichés sur ${meta.total}`
+                    : `${meta.total} produit(s)`;
+
+                if (meta.total > shown) {
+                    capNote.textContent = `${meta.total} produits correspondent. Affichage limité à ${RESULT_LIMIT}. Affinez la recherche.`;
+                    capNote.classList.remove('hidden');
+                } else {
+                    capNote.classList.add('hidden');
+                }
+
+                products.forEach(product => {
+                    const name = getProductName(product);
+                    const brand = getBrand(product);
+                    const isSelected = selectedProduct === product;
+                    const item = document.createElement('div');
+                    item.className = `glass-card p-4 rounded-xl cursor-pointer flex items-center justify-between border transition-all ${
+                        isSelected
+                        ? 'border-indigo-500 bg-indigo-50/90 text-indigo-950 font-semibold shadow-glass-sm ring-1 ring-indigo-400'
+                        : 'border-slate-200/80 text-slate-700 hover:border-indigo-300 hover:bg-white/80'
+                    }`;
+
+                    const main = document.createElement('div');
+                    main.className = 'flex items-center gap-3 overflow-hidden';
+
+                    const iconWrap = document.createElement('div');
+                    iconWrap.className = `w-8 h-8 rounded-lg ${isSelected ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'} flex items-center justify-center shrink-0 text-xs shadow-xs`;
+                    iconWrap.innerHTML = '<i class="fa-solid fa-mobile-button"></i>';
+
+                    const textWrap = document.createElement('div');
+                    textWrap.className = 'truncate';
+
+                    const brandEl = document.createElement('div');
+                    brandEl.className = `text-xs ${isSelected ? 'text-indigo-600' : 'text-slate-400'} font-bold truncate`;
+                    brandEl.textContent = brand;
+
+                    const nameEl = document.createElement('div');
+                    nameEl.className = 'text-sm font-semibold text-slate-800 truncate';
+                    nameEl.textContent = name;
+
+                    textWrap.append(brandEl, nameEl);
+                    main.append(iconWrap, textWrap);
+
+                    const chevron = document.createElement('i');
+                    chevron.className = `fa-solid fa-chevron-right text-xs ${isSelected ? 'text-indigo-600' : 'text-slate-300'}`;
+
+                    item.append(main, chevron);
+                    item.onclick = () => selectProduct(product);
+                    listDiv.appendChild(item);
+                });
+            }
+
+            syncPanels(meta.active);
+        }
+
+        function syncPanels(searchActive) {
+            const hasSelection = Boolean(selectedProduct);
+            document.getElementById('emptyCatalogState').classList.toggle('hidden', searchActive || hasSelection);
+            document.getElementById('searchResults').classList.toggle('hidden', !searchActive && !hasSelection);
+            document.getElementById('selectPrompt').classList.toggle('hidden', !searchActive || hasSelection);
+            document.getElementById('productDetailCard').classList.toggle('hidden', !hasSelection);
+
+            if (!searchActive && hasSelection) {
+                const listDiv = document.getElementById('productList');
+                const hint = document.createElement('p');
+                hint.className = 'text-sm text-slate-500 text-center py-8 px-4';
+                hint.textContent = 'Choisissez une marque ou saisissez au moins 2 caractères pour réafficher la liste.';
+                listDiv.appendChild(hint);
+            }
         }
 
         function selectProduct(product) {
             selectedProduct = product;
-            
-            document.getElementById('prodModel').innerText = getProductName(product);
-            document.getElementById('prodBrand').innerText = getBrand(product);
-            document.getElementById('prodType').innerText = getType(product);
+
+            document.getElementById('prodModel').textContent = getProductName(product);
+            document.getElementById('prodBrand').textContent = getBrand(product);
+            document.getElementById('prodType').textContent = getType(product);
+
+            const entries = getTacEntries(product);
+            const validEntries = entries.filter(entry => isValidTac(entry.tac));
+            const invalidCount = entries.length - validEntries.length;
+
+            document.getElementById('tacCountBadge').textContent = `${validEntries.length} TAC`;
+
+            const tacSelect = document.getElementById('tacSelect');
+            tacSelect.replaceChildren();
+            tacSelect.add(new Option(`Tous les TAC valides (${validEntries.length})`, ''));
+            validEntries.forEach(entry => {
+                const label = entry.label ? `${entry.tac} — ${entry.label}` : entry.tac;
+                tacSelect.add(new Option(label, entry.tac));
+            });
+
+            const invalidNote = document.getElementById('tacInvalidNote');
+            if (invalidCount > 0) {
+                invalidNote.textContent = `${invalidCount} TAC ignoré(s) : un TAC doit comporter exactement 8 chiffres.`;
+                invalidNote.classList.remove('hidden');
+            } else {
+                invalidNote.textContent = '';
+                invalidNote.classList.add('hidden');
+            }
 
             const tacContainer = document.getElementById('tacList');
-            const tacCountBadge = document.getElementById('tacCountBadge');
-            let tacs = getTacList(product);
-
-            tacCountBadge.innerText = `${tacs.length} TAC`;
-
-            tacContainer.innerHTML = tacs.map(t => `
-                <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 text-indigo-700 font-mono text-xs px-2.5 py-1 rounded-lg font-bold shadow-xs">
-                    <i class="fa-solid fa-barcode text-[11px] text-indigo-500"></i> ${t}
-                </span>
-            `).join('');
+            tacContainer.replaceChildren();
+            validEntries.forEach(entry => {
+                const badge = document.createElement('span');
+                badge.className = 'inline-flex items-center gap-1.5 bg-white border border-slate-200 text-indigo-700 font-mono text-xs px-2.5 py-1 rounded-lg font-bold shadow-xs';
+                badge.textContent = entry.label ? `${entry.tac} · ${entry.label}` : entry.tac;
+                tacContainer.appendChild(badge);
+            });
 
             document.getElementById('pageConsole').classList.add('hidden');
-            document.getElementById('productDetailCard').classList.remove('hidden');
-            document.getElementById('emptyCatalogState').classList.add('hidden');
-
+            document.getElementById('imeiCheckResult').textContent = 'Collez un IMEI pour contrôler la clé de Luhn et le TAC du modèle affiché.';
+            document.getElementById('imeiCheckResult').className = 'text-xs font-medium text-slate-500';
             applyFilters();
         }
 
@@ -593,23 +755,36 @@
                 return;
             }
 
-            const MAX_ALLOWED = 1000;
-            if (quantity > MAX_ALLOWED) {
-                showToast(`Limite maximale fixée à ${MAX_ALLOWED} IMEI(s)`, true);
+            if (quantity > MAX_IMEI_QUANTITY) {
+                showToast(`Limite maximale fixée à ${MAX_IMEI_QUANTITY} IMEI(s)`, true);
                 return;
             }
 
-            let tacs = getTacList(selectedProduct);
-            generatedImeiList = [];
-
-            for (let i = 0; i < quantity; i++) {
-                const tacToUse = tacs[i % tacs.length];
-                generatedImeiList.push(createSingleIMEI(tacToUse));
+            const chosenTac = document.getElementById('tacSelect').value;
+            let tacs = getValidTacEntries(selectedProduct).map(entry => entry.tac);
+            if (chosenTac) {
+                tacs = tacs.filter(tac => tac === chosenTac);
             }
+
+            if (tacs.length === 0) {
+                showToast('Aucun TAC valide pour cette génération.', true);
+                return;
+            }
+
+            const uniqueImeis = createUniqueImeis(tacs, quantity);
+            if (!uniqueImeis) {
+                showToast("Impossible de générer autant d'IMEI distincts.", true);
+                return;
+            }
+
+            generatedImeiList = uniqueImeis;
 
             const consoleBox = document.getElementById('pageConsole');
             const time = new Date().toLocaleTimeString();
-            const prodName = getProductName(selectedProduct);
+            const prodName = escapeHtml(getProductName(selectedProduct));
+            const tacSummary = tacs.length === 1
+                ? `<div class="text-slate-500 text-[10px] pb-2 border-b border-slate-800/80">TAC utilisé : <span class="text-slate-300 font-semibold">${tacs[0]}</span></div>`
+                : '';
 
             let consoleOutput = `
                 <div class="bg-slate-950 px-4 py-3 border-b border-slate-800 flex items-center justify-between">
@@ -619,18 +794,16 @@
                         <span class="w-3 h-3 rounded-full bg-emerald-500/80 inline-block"></span>
                         <span class="text-slate-400 text-xs ml-2 font-mono"><i class="fa-solid fa-terminal text-indigo-400 mr-1.5"></i> Output Console</span>
                     </div>
-                    <button onclick="copyImeiToClipboard(this)" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95">
+                    <button type="button" onclick="copyImeiToClipboard(this)" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm active:scale-95">
                         <i class="fa-regular fa-copy"></i> Copier les IMEI
                     </button>
                 </div>
                 
                 <div class="p-4 space-y-2 max-h-60 overflow-y-auto">
                     <div class="text-slate-400 text-[11px]">
-                        <span class="text-indigo-400 font-semibold">[${time}]</span> Génération de <span class="text-cyan-400 font-bold">${quantity}</span> IMEI(s) pour "${prodName}"
+                        <span class="text-indigo-400 font-semibold">[${escapeHtml(time)}]</span> Génération de <span class="text-cyan-400 font-bold">${quantity}</span> IMEI(s) pour "${prodName}"
                     </div>
-                    <div class="text-slate-500 text-[10px] pb-2 border-b border-slate-800/80">
-                        TAC(s) utilisé(s) : <span class="text-slate-300 font-semibold">${tacs.join(', ')}</span>
-                    </div>
+                    ${tacSummary}
                     <div class="space-y-1 pt-1 font-mono">
             `;
 
@@ -650,13 +823,47 @@
 
             consoleBox.innerHTML = consoleOutput;
             consoleBox.classList.remove('hidden');
-            
+
             const logsContainer = consoleBox.querySelector('.max-h-60');
             if (logsContainer) {
                 logsContainer.scrollTop = logsContainer.scrollHeight;
             }
 
             showToast(`${quantity} IMEI(s) généré(s) avec succès !`);
+        }
+
+        function validateImeiInput() {
+            const result = document.getElementById('imeiCheckResult');
+            const imei = document.getElementById('imeiCheckInput').value.replace(/[\s-]/g, '');
+
+            if (!/^\d{15}$/.test(imei)) {
+                result.textContent = 'Saisissez 15 chiffres. Les espaces et les tirets sont ignorés.';
+                result.className = 'text-xs font-medium text-rose-700';
+                return;
+            }
+
+            if (!imeiPassesLuhn(imei)) {
+                result.textContent = "Clé de Luhn incorrecte : cet IMEI n'est pas valide.";
+                result.className = 'text-xs font-medium text-rose-700';
+                return;
+            }
+
+            const tac = imei.slice(0, 8);
+            if (!selectedProduct) {
+                result.textContent = 'IMEI valide (Luhn). Sélectionnez un modèle pour comparer le TAC.';
+                result.className = 'text-xs font-medium text-emerald-700';
+                return;
+            }
+
+            const matchesModel = getValidTacEntries(selectedProduct).some(entry => entry.tac === tac);
+            if (matchesModel) {
+                result.textContent = `IMEI valide (Luhn). Le TAC ${tac} correspond à ce modèle.`;
+                result.className = 'text-xs font-medium text-emerald-700';
+                return;
+            }
+
+            result.textContent = `IMEI valide (Luhn). Le TAC ${tac} ne correspond à aucun TAC de ce modèle.`;
+            result.className = 'text-xs font-medium text-amber-700';
         }
 
         function copyImeiToClipboard(btnElement) {
