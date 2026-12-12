@@ -176,32 +176,33 @@ function setupCardInteractions() {
     const btnKo = document.getElementById("btn-ko");
     const btnExtra = document.getElementById("btn-practice-extra");
 
-    // Clic sur la carte -> Retournement + Prononciation italienne (A07)
+    // Retournement de la carte (sans déclenchement automatique de l'audio)
     flashcard.addEventListener("click", () => {
         isFlipped = !isFlipped;
         flashcard.classList.toggle("is-flipped", isFlipped);
 
         if (isFlipped) {
             actionButtons.classList.remove("opacity-40", "pointer-events-none");
-            const currentWord = reviewQueue[currentIndex];
-            speakItalian(currentWord.italian_word, currentWord.example_sentence);
         }
     });
 
-    // Clic sur le bouton haut-parleur (sans retourner la carte)
+    // Déclenchement manuel de l'audio uniquement au clic sur le haut-parleur
     btnSpeak.addEventListener("click", (e) => {
-        e.stopPropagation();
+        e.stopPropagation(); // Empêche la carte de se retourner au clic sur le bouton
         const currentWord = reviewQueue[currentIndex];
         speakItalian(currentWord.italian_word, currentWord.example_sentence);
     });
 
-    // Clic sur OK (A08 & A10)
-    btnOk.addEventListener("click", () => handleAnswer(true));
+    btnOk.addEventListener("click", () => {
+        navigator.vibrate?.(15);
+        handleAnswer(true);
+    });
 
-    // Clic sur KO (A09 & A10)
-    btnKo.addEventListener("click", () => handleAnswer(false));
+    btnKo.addEventListener("click", () => {
+        navigator.vibrate?.([20, 30, 20]);
+        handleAnswer(false);
+    });
 
-    // Révision supplémentaire si quota du jour atteint
     btnExtra.addEventListener("click", () => loadDueCards(true));
 }
 
