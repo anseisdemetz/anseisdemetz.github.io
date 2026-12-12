@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lessico De Mauro — Italiano</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Client Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Police Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Feuille de style personnalisée -->
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        italia: {
+                            green: '#009246',
+                            greenLight: '#E6F4ED',
+                            red: '#CE2B37',
+                            redLight: '#FCEAEA',
+                            cream: '#FAF9F6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between select-none antialiased">
+
+    <!-- Liseré tricolore italien tout en haut -->
+    <div class="h-1.5 w-full flex fixed top-0 left-0 z-50">
+        <div class="w-1/3 bg-italia-green"></div>
+        <div class="w-1/3 bg-white"></div>
+        <div class="w-1/3 bg-italia-red"></div>
+    </div>
+
+    <!-- EN-TÊTE -->
+    <header class="pt-5 pb-3 px-5 flex items-center justify-between bg-white/80 backdrop-blur-md border-b border-slate-200/60 sticky top-0 z-40">
+        <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-italia-green inline-block"></span>
+            <h1 class="font-bold text-lg tracking-tight text-slate-900">De Mauro <span class="font-normal text-slate-400 text-sm">AI</span></h1>
+        </div>
+        <div id="due-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-600">
+            Chargement...
+        </div>
+    </header>
+
+    <!-- CONTENEUR PRINCIPAL -->
+    <main class="flex-1 flex flex-col max-w-md w-full mx-auto px-4 py-4 overflow-y-auto pb-24">
+
+        <!-- VUE 1 : RÉVISION (FLASHCARDS) -->
+        <section id="view-study" class="flex-1 flex flex-col justify-between">
+            
+            <!-- Barre de progression de la session -->
+            <div class="w-full bg-slate-200/70 h-1.5 rounded-full overflow-hidden mb-4">
+                <div id="session-progress" class="bg-italia-green h-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <!-- Zone Carte Interactive (A05, A06, A07) -->
+            <div id="card-container" class="flex-1 flex items-center justify-center my-2 perspective-1000">
+                
+                <!-- État Chargement -->
+                <div id="loading-state" class="text-center py-12">
+                    <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-italia-green mx-auto mb-3"></div>
+                    <p class="text-sm text-slate-500">Synchronisation du lexique...</p>
+                </div>
+
+                <!-- État Session Terminée -->
+                <div id="empty-state" class="hidden text-center bg-white rounded-3xl p-8 shadow-sm border border-slate-200/80 w-full">
+                    <div class="w-16 h-16 bg-italia-greenLight text-italia-green rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
+                        ✓
+                    </div>
+                    <h2 class="text-xl font-bold text-slate-900 mb-2">Ottimo lavoro !</h2>
+                    <p class="text-sm text-slate-500 mb-6">Tu as révisé tous les mots prévus pour aujourd'hui selon ton calendrier Leitner.</p>
+                    <button id="btn-practice-extra" class="w-full py-3.5 px-4 rounded-2xl bg-slate-900 text-white font-medium text-sm active:scale-95 transition">
+                        Réviser 20 mots supplémentaires
+                    </button>
+                </div>
+
+                <!-- La Flashcard 3D -->
+                <div id="flashcard" class="hidden w-full h-[380px] relative cursor-pointer card-inner">
+                    
+                    <!-- RECTO : FRANÇAIS PAR DÉFAUT (A06) -->
+                    <div class="card-face card-front bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/60 border border-slate-200/80 flex flex-col justify-between">
+                        <div class="flex justify-between items-center">
+                            <span id="badge-leitner-front" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
+                                Boîte 1/7
+                            </span>
+                            <span id="badge-diff-front" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700">
+                                Difficulté : 0%
+                            </span>
+                        </div>
+
+                        <div class="text-center my-auto px-2">
+                            <span class="text-[11px] uppercase tracking-widest text-slate-400 font-semibold block mb-2">Français</span>
+                            <h2 id="word-french" class="text-3xl font-bold text-slate-900 leading-tight">
+                                —
+                            </h2>
+                            <p id="word-pos-front" class="text-xs text-slate-400 mt-2 italic"></p>
+                        </div>
+
+                        <div class="text-center">
+                            <span class="inline-flex items-center gap-1.5 text-xs text-slate-400 bg-slate-50 px-3 py-1.5 rounded-full">
+                                Toucher pour voir l'italien
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- VERSO : ITALIEN + PRONONCIATION + EXEMPLE (A07) -->
+                    <div class="card-face card-back bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/60 border-2 border-italia-green/20 flex flex-col justify-between">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-italia-greenLight text-italia-green">
+                                Italiano
+                            </span>
+                            <!-- Bouton Audio Prononciation -->
+                            <button id="btn-speak" type="button" class="p-2.5 rounded-full bg-slate-100 hover:bg-italia-greenLight text-slate-700 hover:text-italia-green transition active:scale-90" title="Écouter la prononciation">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="text-center my-auto px-1">
+                            <h2 id="word-italian" class="text-3xl font-bold text-italia-green mb-1">
+                                —
+                            </h2>
+                            <p id="word-pos-back" class="text-xs font-medium text-slate-400 mb-5"></p>
+                            
+                            <!-- Phrase d'exemple -->
+                            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 text-left relative">
+                                <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1">Esempio</span>
+                                <p id="word-example" class="text-sm text-slate-700 font-medium leading-relaxed">
+                                    —
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <span class="text-[11px] text-slate-400">Évalue ta réponse ci-dessous</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- BOUTONS D'ACTION KO / OK (A05, A08, A09, A10) -->
+            <div id="action-buttons" class="grid grid-cols-2 gap-3 pt-3 opacity-40 pointer-events-none transition-opacity duration-200">
+                <button id="btn-ko" class="py-4 px-5 rounded-2xl bg-italia-redLight text-italia-red border border-italia-red/20 font-bold text-base flex flex-col items-center justify-center active:scale-95 transition shadow-sm">
+                    <span>KO</span>
+                    <span id="hint-ko" class="text-[11px] font-normal opacity-80 mt-0.5">Score -1 (Demain)</span>
+                </button>
+                <button id="btn-ok" class="py-4 px-5 rounded-2xl bg-italia-green text-white font-bold text-base flex flex-col items-center justify-center active:scale-95 transition shadow-md shadow-italia-green/20">
+                    <span>OK</span>
+                    <span id="hint-ok" class="text-[11px] font-normal opacity-90 mt-0.5">Score +1</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- VUE 2 : STATISTIQUES (A11) -->
+        <section id="view-stats" class="hidden space-y-5">
+            <h2 class="text-xl font-bold text-slate-900">Statistiche & Progressi</h2>
+
+            <!-- Cartes KPI globales -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <span class="text-xs text-slate-400 font-medium block">Total lexique</span>
+                    <span id="stat-total" class="text-2xl font-bold text-slate-900 mt-1 block">0</span>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <span class="text-xs text-slate-400 font-medium block">Mots appris (Score ≥ 2)</span>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span id="stat-learned" class="text-2xl font-bold text-italia-green">0</span>
+                        <span id="stat-learned-pct" class="text-xs font-semibold text-italia-green bg-italia-greenLight px-1.5 py-0.5 rounded">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Répartition sur le spectre Leitner (1 à 7) -->
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-sm text-slate-800">Spectre Leitner (Niveaux 1 à 7)</h3>
+                    <span class="text-[11px] text-slate-400">Rythme : 1j → 50j</span>
+                </div>
+                <div id="leitner-chart" class="space-y-3">
+                    <!-- Généré dynamiquement en JS -->
+                </div>
+            </div>
+
+            <!-- Répartition de la difficulté -->
+            <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-sm">
+                <h3 class="font-bold text-sm text-slate-800 mb-4">Répartition de la difficulté</h3>
+                <div id="difficulty-chart" class="space-y-3">
+                    <!-- Généré dynamiquement en JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BARRE DE NAVIGATION INFÉRIEURE MOBILE -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/90 backdrop-blur-md border-t border-slate-200/80 px-6 py-2.5 z-40">
+        <div class="max-w-md mx-auto grid grid-cols-2 gap-4">
+            <button id="nav-study" class="flex flex-col items-center justify-center py-1 text-italia-green font-semibold">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                </svg>
+                <span class="text-xs">Réviser</span>
+            </button>
+            <button id="nav-stats" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-600 font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span class="text-xs">Statistiques</span>
+            </button>
+        </div>
+    </nav>
+
+    <script src="app.js"></script>
+</body>
+</html>
