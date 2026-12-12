@@ -1,0 +1,24 @@
+{
+  "name": "Lessico De Mauro — Italiano",
+  "short_name": "De Mauro IT",
+  "description": "Apprentissage du vocabulaire italien de Tullio De Mauro avec répétition espacée Leitner",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F8FAFC",
+  "theme_color": "#009246",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

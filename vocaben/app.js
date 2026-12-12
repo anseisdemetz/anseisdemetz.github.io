@@ -1,8 +1,9 @@
 // ==========================================
 // 1. CONFIGURATION SUPABASE
 // ==========================================
-const SUPABASE_URL = "https://TON_PROJET.supabase.co";
-const SUPABASE_ANON_KEY = "TA_CLE_ANON_PUBLIQUE_SUPABASE";
+const SUPABASE_URL = "https://zugowxfbpbpcbqhznaeb.supabase.co";
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp1Z293eGZicGJwY2JxaHpuYWViIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ4Njg0MjAsImV4cCI6MjEwMDQ0NDQyMH0.TUmghp2tmqWeXoK8x1P_wbC5ARMeMQ3Npw_AwN8dGb4';
+
 const TABLE_NAME = "vocaben";
 
 const supabaseClient = (SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("TON_PROJET"))
