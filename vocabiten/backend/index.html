@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Gestionnaire Lexique — IT / EN</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0F172A">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Admin Vocab">
+    <link rel="apple-touch-icon" href="icon-192.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        italia: { green: '#009246', greenLight: '#E6F4ED', red: '#CE2B37' },
+                        uk: { navy: '#012169', navyLight: '#E8EDF7', red: '#C8102E' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 h-[100dvh] flex flex-col overflow-hidden select-none antialiased">
+
+    <!-- EN-TÊTE FIXE + BARRE DE RECHERCHE -->
+    <header class="safe-top bg-white border-b border-slate-200/80 px-4 pb-3 z-30 shrink-0 shadow-xs">
+        <div class="max-w-md mx-auto space-y-3">
+            <div class="flex items-center justify-between">
+                <h1 class="font-bold text-lg tracking-tight text-slate-900">Lexique <span class="font-normal text-slate-400 text-sm">CRUD</span></h1>
+                <span id="results-count" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                    0 mot
+                </span>
+            </div>
+
+            <!-- Champ de recherche multi-langue (IT / EN / FR) -->
+            <div class="relative">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input id="search-input" type="search" placeholder="Rechercher en anglais, italien ou français..."
+                    class="w-full pl-10 pr-9 py-2.5 bg-slate-100 border border-transparent focus:border-slate-300 focus:bg-white rounded-xl text-sm text-slate-900 placeholder-slate-400 outline-none transition">
+                <button id="btn-clear-search" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Filtres par langue -->
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button type="button" data-filter="all" class="filter-btn py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-xs transition">
+                    Tous
+                </button>
+                <button type="button" data-filter="it" class="filter-btn py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition">
+                    🇮🇹 Italien
+                </button>
+                <button type="button" data-filter="en" class="filter-btn py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition">
+                    🇬🇧 Anglais
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- LISTE DES MOTS -->
+    <main id="words-list-container" class="flex-1 overflow-y-auto px-4 py-3 pb-28">
+        <div class="max-w-md mx-auto space-y-2.5">
+            <!-- État chargement -->
+            <div id="loading-state" class="text-center py-12">
+                <div class="animate-spin rounded-full h-9 w-9 border-b-2 border-slate-800 mx-auto mb-3"></div>
+                <p class="text-sm text-slate-500">Chargement des lexiques...</p>
+            </div>
+
+            <!-- Liste dynamique -->
+            <div id="words-list" class="space-y-2.5"></div>
+
+            <!-- Aucun résultat -->
+            <div id="empty-state" class="hidden text-center py-12 px-4">
+                <p class="text-sm font-medium text-slate-600">Aucun mot trouvé.</p>
+                <p class="text-xs text-slate-400 mt-1">Essaie un autre terme ou ajoute ce mot avec le bouton +.</p>
+            </div>
+
+            <!-- Bouton charger plus -->
+            <button id="btn-load-more" type="button" class="hidden w-full py-3 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-600 active:scale-95 transition">
+                Afficher plus de résultats
+            </button>
+        </div>
+    </main>
+
+    <!-- BOUTON FLOTTANT AJOUTER (+) -->
+    <button id="btn-add-word" type="button"
+        class="fixed right-5 bottom-6 safe-bottom-fab w-14 h-14 rounded-full bg-slate-900 text-white shadow-xl shadow-slate-900/25 flex items-center justify-center text-2xl font-light active:scale-90 transition z-30"
+        title="Ajouter un mot">
+        +
+    </button>
+
+    <!-- MODALE CRÉATION / ÉDITION -->
+    <div id="word-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-end sm:items-center justify-center">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 pb-8 shadow-2xl space-y-4 animate-slide-up max-h-[92dvh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h2 id="modal-title" class="text-lg font-bold text-slate-900">Nouveau mot</h2>
+                <button id="btn-close-modal" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center text-sm font-bold">
+                    ✕
+                </button>
+            </div>
+
+            <form id="word-form" class="space-y-3.5">
+                <input type="hidden" id="field-id">
+
+                <!-- Choix de la langue (verrouillé en mode édition) -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Langue cible</label>
+                    <div class="grid grid-cols-2 gap-2" id="modal-lang-selector">
+                        <button type="button" data-lang="it" class="modal-lang-btn py-2.5 px-3 rounded-xl border-2 border-italia-green bg-italia-greenLight text-italia-green font-bold text-xs transition">
+                            🇮🇹 Italien
+                        </button>
+                        <button type="button" data-lang="en" class="modal-lang-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-slate-500 font-semibold text-xs transition">
+                            🇬🇧 Anglais
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Mot étranger -->
+                <div>
+                    <label id="label-target-word" for="field-target" class="block text-xs font-semibold text-slate-600 mb-1">Mot italien *</label>
+                    <input id="field-target" type="text" required placeholder="ex: accogliere"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 focus:border-slate-900 focus:bg-white rounded-xl text-sm outline-none transition">
+                </div>
+
+                <!-- Nature grammaticale -->
+                <div>
+                    <label for="field-pos" class="block text-xs font-semibold text-slate-600 mb-1">Catégorie grammaticale / Niveau</label>
+                    <input id="field-pos" type="text" placeholder="ex: v.tr. ou n. C1"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 focus:border-slate-900 focus:bg-white rounded-xl text-sm outline-none transition">
+                </div>
+
+                <!-- Traduction française -->
+                <div>
+                    <label for="field-french" class="block text-xs font-semibold text-slate-600 mb-1">Traduction française *</label>
+                    <input id="field-french" type="text" required placeholder="ex: accueillir"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 focus:border-slate-900 focus:bg-white rounded-xl text-sm outline-none transition">
+                </div>
+
+                <!-- Phrase d'exemple -->
+                <div>
+                    <label id="label-example" for="field-example" class="block text-xs font-semibold text-slate-600 mb-1">Phrase d'exemple *</label>
+                    <textarea id="field-example" rows="2" required placeholder="ex: La famiglia accoglie gli ospiti con gioia."
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 focus:border-slate-900 focus:bg-white rounded-xl text-sm outline-none transition resize-none"></textarea>
+                </div>
+
+                <!-- Option réinitialisation Leitner (visible en édition) -->
+                <div id="reset-leitner-box" class="hidden flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/70">
+                    <div>
+                        <span class="text-xs font-semibold text-slate-700 block">Réinitialiser la progression</span>
+                        <span id="current-leitner-info" class="text-[11px] text-slate-400">Boîte 1 • Difficulté 0%</span>
+                    </div>
+                    <input id="field-reset-leitner" type="checkbox" class="w-4 h-4 accent-slate-900 rounded">
+                </div>
+
+                <!-- Boutons Valider / Supprimer -->
+                <div class="pt-2 flex gap-2.5">
+                    <button id="btn-delete-word" type="button" class="hidden px-4 py-3 rounded-xl bg-red-50 text-red-600 font-semibold text-xs border border-red-200/70 active:scale-95 transition">
+                        Supprimer
+                    </button>
+                    <button id="btn-save-word" type="submit" class="flex-1 py-3 px-4 rounded-xl bg-slate-900 text-white font-semibold text-sm active:scale-95 transition shadow-md">
+                        Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

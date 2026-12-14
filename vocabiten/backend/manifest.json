@@ -1,12 +1,12 @@
 {
-  "name": "Lessico De Mauro — Italiano",
-  "short_name": "De Mauro IT",
-  "description": "Apprentissage du vocabulaire italien de Tullio De Mauro avec répétition espacée Leitner",
+  "name": "Gestionnaire Lexique — IT / EN",
+  "short_name": "Admin Vocab",
+  "description": "Gestion CRUD et recherche multilingue des lexiques italien et anglais",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#F8FAFC",
-  "theme_color": "#009246",
+  "theme_color": "#0F172A",
   "icons": [
     {
       "src": "icon-192.png",

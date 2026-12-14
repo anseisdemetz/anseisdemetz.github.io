@@ -1,0 +1,25 @@
+html, body {
+    overscroll-behavior-y: none;
+    touch-action: manipulation;
+}
+
+.safe-top {
+    padding-top: max(1rem, env(safe-area-inset-top));
+}
+
+.safe-bottom-fab {
+    bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+}
+
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0.6; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.animate-slide-up {
+    animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
