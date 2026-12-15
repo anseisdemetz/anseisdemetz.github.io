@@ -59,7 +59,6 @@
 
     <!-- EN-TÊTE AVEC SÉLECTEUR IT / EN -->
     <header class="safe-top pb-3 px-4 flex items-center justify-between bg-white/90 backdrop-blur-md border-b border-slate-200/60 z-40">
-        <!-- Switch IT / EN -->
         <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200/70" role="group">
             <button id="lang-btn-it" type="button" class="px-3 py-1 rounded-lg text-xs font-bold transition-all bg-white text-italia-green shadow-sm">
                 🇮🇹 IT
@@ -82,7 +81,7 @@
     <!-- CONTENEUR PRINCIPAL -->
     <main class="flex-1 flex flex-col max-w-md w-full mx-auto px-4 py-3 overflow-y-auto pb-24">
 
-        <!-- VUE 1 : RÉVISION (FLASHCARDS) -->
+        <!-- VUE 1 : RÉVISION (FLASHCARDS LEITNER) -->
         <section id="view-study" class="flex-1 flex flex-col justify-between">
             
             <div class="w-full bg-slate-200/70 h-1.5 rounded-full overflow-hidden mb-3">
@@ -183,7 +182,123 @@
             </div>
         </section>
 
-        <!-- VUE 2 : STATISTIQUES -->
+        <!-- VUE 2 : APPROFONDIR (MOTS CRITIQUES > 75% KO, SWIPE + SIGNET) -->
+        <section id="view-deepen" class="hidden flex-1 flex flex-col justify-between">
+            
+            <!-- En-tête de progression & signet -->
+            <div class="space-y-2 mb-2">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="inline-flex items-center gap-1.5 font-semibold text-italia-red bg-italia-redLight px-2.5 py-1 rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-italia-red"></span>
+                        Vocabulaire critique (&gt; 75% KO)
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <span id="deepen-counter" class="font-bold text-slate-700">0 / 0</span>
+                        <button id="btn-deepen-reset" type="button" title="Reprendre au début"
+                            class="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-500 hover:text-slate-800 active:scale-90 transition">
+                            ↺
+                        </button>
+                    </div>
+                </div>
+                <div class="w-full bg-slate-200/70 h-1.5 rounded-full overflow-hidden">
+                    <div id="deepen-progress" class="bg-italia-red h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Zone Carte Glissable (Swipe gauche / droite) -->
+            <div id="deepen-card-container" class="flex-1 flex items-center justify-center my-1 perspective-1000 overflow-hidden">
+                
+                <!-- Chargement -->
+                <div id="deepen-loading" class="hidden text-center py-12">
+                    <div id="deepen-spinner" class="animate-spin rounded-full h-10 w-10 border-b-2 border-italia-red mx-auto mb-3"></div>
+                    <p class="text-sm text-slate-500">Chargement des mots critiques...</p>
+                </div>
+
+                <!-- Aucun mot critique -->
+                <div id="deepen-empty" class="hidden text-center bg-white rounded-3xl p-8 shadow-sm border border-slate-200/80 w-full">
+                    <div class="w-16 h-16 bg-ok-greenLight text-ok-green rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
+                        ★
+                    </div>
+                    <h2 class="text-xl font-bold text-slate-900 mb-2">Aucun mot critique !</h2>
+                    <p class="text-sm text-slate-500">Aucun mot de cette langue ne dépasse 75% d'erreurs pour le moment.</p>
+                </div>
+
+                <!-- Flashcard Approfondissement -->
+                <div id="deepen-flashcard" class="hidden w-full h-[380px] relative cursor-pointer card-inner swipeable-card">
+                    
+                    <!-- RECTO : FRANÇAIS -->
+                    <div class="card-face card-front bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/60 border border-slate-200/80 flex flex-col justify-between">
+                        <div class="flex justify-between items-center">
+                            <span id="deepen-bookmark-badge" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700">
+                                🔖 Signet #1
+                            </span>
+                            <span id="deepen-diff-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-italia-redLight text-italia-red">
+                                Difficulté : 0%
+                            </span>
+                        </div>
+
+                        <div class="text-center my-auto px-2">
+                            <span class="text-[11px] uppercase tracking-widest text-slate-400 font-semibold block mb-2">Français</span>
+                            <h2 id="deepen-word-french" class="text-3xl font-bold text-slate-900 leading-tight">
+                                —
+                            </h2>
+                            <p id="deepen-word-pos-front" class="text-xs text-slate-400 mt-2 italic"></p>
+                        </div>
+
+                        <div class="text-center">
+                            <span id="deepen-touch-hint" class="inline-flex items-center gap-1.5 text-xs text-slate-400 bg-slate-50 px-3 py-1.5 rounded-full">
+                                Toucher pour retourner • Glisser ← →
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- VERSO : LANGUE CIBLE + EXEMPLE -->
+                    <div id="deepen-back-face" class="card-face card-back bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/60 border-2 border-italia-green/20 flex flex-col justify-between">
+                        <div class="flex justify-between items-center">
+                            <span id="deepen-target-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-italia-greenLight text-italia-green">
+                                Italiano
+                            </span>
+                            <button id="btn-deepen-speak" type="button" class="p-2.5 rounded-full bg-slate-100 text-slate-700 transition active:scale-90" title="Écouter la prononciation">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="text-center my-auto px-1">
+                            <h2 id="deepen-word-target" class="text-3xl font-bold text-italia-green mb-1">
+                                —
+                            </h2>
+                            <p id="deepen-word-pos-back" class="text-xs font-medium text-slate-400 mb-4"></p>
+                            
+                            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100 text-left relative">
+                                <span id="deepen-example-label" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block mb-1">Esempio</span>
+                                <p id="deepen-word-example" class="text-sm text-slate-700 font-medium leading-relaxed">
+                                    —
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <span class="text-[11px] text-slate-400">Glisser à droite ou à gauche pour continuer</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Indicateur & Navigation tactile Précédent / Suivant (sans KO/OK) -->
+            <div id="deepen-nav-bar" class="flex items-center justify-between gap-3 pt-2">
+                <button id="btn-deepen-prev" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-white border border-slate-200/90 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-2xs">
+                    <span>←</span> Précédent
+                </button>
+                <button id="btn-deepen-next" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-white border border-slate-200/90 text-slate-700 font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition shadow-2xs">
+                    Suivant <span>→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- VUE 3 : STATISTIQUES -->
         <section id="view-stats" class="hidden space-y-5">
             <div class="flex items-center justify-between">
                 <h2 id="stats-title" class="text-xl font-bold text-slate-900">Statistiche — Italiano</h2>
@@ -223,14 +338,20 @@
 
     </main>
 
-    <!-- BARRE DE NAVIGATION INFÉRIEURE -->
-    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-6 pt-2.5 safe-bottom z-40">
-        <div class="max-w-md mx-auto grid grid-cols-2 gap-4">
+    <!-- BARRE DE NAVIGATION INFÉRIEURE (3 ONGLETS) -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 pt-2.5 safe-bottom z-40">
+        <div class="max-w-md mx-auto grid grid-cols-3 gap-2">
             <button id="nav-study" class="flex flex-col items-center justify-center py-1 text-italia-green font-semibold">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                 </svg>
                 <span class="text-xs">Réviser</span>
+            </button>
+            <button id="nav-deepen" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-600 font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+                <span class="text-xs">Approfondir</span>
             </button>
             <button id="nav-stats" class="flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-600 font-medium">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mb-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

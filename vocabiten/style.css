@@ -1,4 +1,16 @@
-/* Perspective 3D pour le retournement fluide de la flashcard */
+html, body {
+    overscroll-behavior-y: none;
+    touch-action: manipulation;
+}
+
+.safe-top {
+    padding-top: max(1.25rem, env(safe-area-inset-top));
+}
+
+.safe-bottom {
+    padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+}
+
 .perspective-1000 {
     perspective: 1000px;
 }
@@ -14,6 +26,12 @@
     transform: rotateY(180deg);
 }
 
+/* Permet le glissement horizontal fluide (swipe) sur mobile */
+.swipeable-card {
+    touch-action: pan-y;
+    will-change: transform;
+}
+
 .card-face {
     position: absolute;
     inset: 0;
@@ -27,7 +45,6 @@
     transform: rotateY(180deg);
 }
 
-/* Suppression du surlignement bleu au toucher sur mobile */
 * {
     -webkit-tap-highlight-color: transparent;
 }

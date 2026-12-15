@@ -30,7 +30,7 @@ const LANG_CONFIG = {
         sourceTag: "De Mauro",
         fallback: [
             { id: 1, italian_word: "abitudine", pos: "s.f.", french_translation: "habitude", example_sentence: "Leggere ogni sera è una buona abitudine.", leitner_score: 1, ok_count: 0, ko_count: 0, difficulty_score: 0 },
-            { id: 2, italian_word: "accogliere", pos: "v.tr.", french_translation: "accueillir", example_sentence: "La famiglia accoglie gli ospiti con gioia.", leitner_score: 2, ok_count: 2, ko_count: 1, difficulty_score: 33.33 }
+            { id: 2, italian_word: "sbagliare", pos: "v.intr.", french_translation: "se tromper", example_sentence: "Sbagliando s'impara sempre qualcosa di nuovo.", leitner_score: 1, ok_count: 1, ko_count: 4, difficulty_score: 80.00 }
         ]
     },
     en: {
@@ -54,7 +54,7 @@ const LANG_CONFIG = {
         sourceTag: "Oxford 5000",
         fallback: [
             { id: 1, english_word: "accomplish", pos: "v. B2", french_translation: "accomplir, réaliser", example_sentence: "She worked hard to accomplish her goals.", leitner_score: 1, ok_count: 0, ko_count: 0, difficulty_score: 0 },
-            { id: 2, english_word: "breakthrough", pos: "n. C1", french_translation: "percée, avancée majeure", example_sentence: "Scientists made a major breakthrough in research.", leitner_score: 2, ok_count: 2, ko_count: 1, difficulty_score: 33.33 }
+            { id: 2, english_word: "reluctant", pos: "adj. C1", french_translation: "réticent, peu disposé", example_sentence: "He was reluctant to admit his mistake.", leitner_score: 1, ok_count: 1, ko_count: 4, difficulty_score: 80.00 }
         ]
     }
 };
@@ -75,11 +75,18 @@ const LEITNER_INTERVALS = {
 let currentLang = localStorage.getItem("vocab_active_lang") || "it";
 if (!LANG_CONFIG[currentLang]) currentLang = "it";
 
-let activeTab = "study";
+let activeTab = "study"; // 'study' | 'deepen' | 'stats'
+
+// État Réviser
 let reviewQueue = [];
 let currentIndex = 0;
 let isFlipped = false;
 let totalSessionCards = 0;
+
+// État Approfondir (Mots critiques > 75% KO + Signet numérique)
+let deepenQueue = [];
+let deepenIndex = 0;
+let isDeepenFlipped = false;
 
 // ==========================================
 // 3. INITIALISATION & SÉLECTEUR DE LANGUE
@@ -88,6 +95,7 @@ document.addEventListener("DOMContentLoaded", () => {
     setupLanguageSwitch();
     setupNavigation();
     setupCardInteractions();
+    setupDeepenInteractions();
     applyLanguageTheme(currentLang);
     loadDueCards();
 });
@@ -106,7 +114,9 @@ function switchLanguage(lang) {
 
     if (activeTab === "study") {
         loadDueCards();
-    } else {
+    } else if (activeTab === "deepen") {
+        loadDeepenCards();
+    } else if (activeTab === "stats") {
         loadDueCards();
         loadStatistics();
     }
@@ -117,7 +127,6 @@ function applyLanguageTheme(lang) {
     const btnIt = document.getElementById("lang-btn-it");
     const btnEn = document.getElementById("lang-btn-en");
 
-    // Style des boutons IT / EN
     if (lang === "it") {
         btnIt.className = "px-3 py-1 rounded-lg text-xs font-bold transition-all bg-white text-italia-green shadow-sm";
         btnEn.className = "px-3 py-1 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-800";
@@ -131,20 +140,26 @@ function applyLanguageTheme(lang) {
     document.getElementById("flag-right").className = `w-1/3 ${cfg.flagRightClass} transition-colors duration-300`;
     document.getElementById("meta-theme-color")?.setAttribute("content", cfg.themeColor);
 
-    // Barre de progression & spinner
+    // Vue Réviser
     document.getElementById("session-progress").className = `${cfg.accentBgClass} h-full transition-all duration-300`;
     document.getElementById("loading-spinner").className = `animate-spin rounded-full h-10 w-10 border-b-2 ${lang === "it" ? "border-italia-green" : "border-uk-navy"} mx-auto mb-3`;
-
-    // Libellés carte & état vide
     document.getElementById("touch-hint").textContent = cfg.touchHint;
     document.getElementById("target-lang-badge").textContent = cfg.labelLang;
     document.getElementById("target-lang-badge").className = `text-xs font-semibold px-2.5 py-1 rounded-lg ${cfg.accentLightBgClass} ${cfg.accentTextClass}`;
     document.getElementById("word-target").className = `text-3xl font-bold ${cfg.accentTextClass} mb-1`;
     document.getElementById("example-label").textContent = cfg.labelExample;
     document.getElementById("card-back-face").className = `card-face card-back bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/60 border-2 ${cfg.borderClass} flex flex-col justify-between`;
-
     document.getElementById("empty-title").textContent = cfg.emptyTitle;
     document.getElementById("empty-desc").textContent = cfg.emptyDesc;
+
+    // Vue Approfondir
+    document.getElementById("deepen-target-badge").textContent = cfg.labelLang;
+    document.getElementById("deepen-target-badge").className = `text-xs font-semibold px-2.5 py-1 rounded-lg ${cfg.accentLightBgClass} ${cfg.accentTextClass}`;
+    document.getElementById("deepen-word-target").className = `text-3xl font-bold ${cfg.accentTextClass} mb-1`;
+    document.getElementById("deepen-example-label").textContent = cfg.labelExample;
+    document.getElementById("deepen-back-face").className = `card-face card-back bg-white rounded-3xl p-6 shadow-lg shadow-slate-200/60 border-2 ${cfg.borderClass} flex flex-col justify-between`;
+
+    // Vue Statistiques
     document.getElementById("stats-title").textContent = cfg.statsTitle;
     document.getElementById("stats-source-tag").textContent = cfg.sourceTag;
 
@@ -154,41 +169,50 @@ function applyLanguageTheme(lang) {
 function updateNavColors() {
     const cfg = LANG_CONFIG[currentLang];
     const navStudy = document.getElementById("nav-study");
+    const navDeepen = document.getElementById("nav-deepen");
     const navStats = document.getElementById("nav-stats");
 
-    if (activeTab === "study") {
-        navStudy.className = `flex flex-col items-center justify-center py-1 ${cfg.accentTextClass} font-semibold`;
-        navStats.className = "flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-600 font-medium";
-    } else {
-        navStats.className = `flex flex-col items-center justify-center py-1 ${cfg.accentTextClass} font-semibold`;
-        navStudy.className = "flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-600 font-medium";
-    }
+    const activeClass = `flex flex-col items-center justify-center py-1 ${cfg.accentTextClass} font-semibold`;
+    const inactiveClass = "flex flex-col items-center justify-center py-1 text-slate-400 hover:text-slate-600 font-medium";
+
+    navStudy.className = activeTab === "study" ? activeClass : inactiveClass;
+    navDeepen.className = activeTab === "deepen" ? activeClass : inactiveClass;
+    navStats.className = activeTab === "stats" ? activeClass : inactiveClass;
 }
 
 function setupNavigation() {
     const navStudy = document.getElementById("nav-study");
+    const navDeepen = document.getElementById("nav-deepen");
     const navStats = document.getElementById("nav-stats");
+
     const viewStudy = document.getElementById("view-study");
+    const viewDeepen = document.getElementById("view-deepen");
     const viewStats = document.getElementById("view-stats");
 
-    navStudy.addEventListener("click", () => {
-        activeTab = "study";
-        viewStudy.classList.remove("hidden");
-        viewStats.classList.add("hidden");
+    function showTab(tab) {
+        activeTab = tab;
+        window.speechSynthesis?.cancel();
+        viewStudy.classList.toggle("hidden", tab !== "study");
+        viewDeepen.classList.toggle("hidden", tab !== "deepen");
+        viewStats.classList.toggle("hidden", tab !== "stats");
         updateNavColors();
-    });
 
-    navStats.addEventListener("click", () => {
-        activeTab = "stats";
-        viewStudy.classList.add("hidden");
-        viewStats.classList.remove("hidden");
-        updateNavColors();
-        loadStatistics();
-    });
+        if (tab === "study") {
+            updateDueBadge();
+        } else if (tab === "deepen") {
+            loadDeepenCards();
+        } else if (tab === "stats") {
+            loadStatistics();
+        }
+    }
+
+    navStudy.addEventListener("click", () => showTab("study"));
+    navDeepen.addEventListener("click", () => showTab("deepen"));
+    navStats.addEventListener("click", () => showTab("stats"));
 }
 
 // ==========================================
-// 4. CHARGEMENT DES CARTES (LEITNER)
+// 4. VUE 1 : RÉVISER (LEITNER)
 // ==========================================
 async function loadDueCards(practiceExtra = false) {
     const cfg = LANG_CONFIG[currentLang];
@@ -216,7 +240,6 @@ async function loadDueCards(practiceExtra = false) {
 
     if (error) {
         console.error("Erreur Supabase :", error);
-        alert("Erreur de connexion à Supabase. Vérifie ton URL et ta clé dans app.js.");
         showLoading(false);
         return;
     }
@@ -234,17 +257,18 @@ function initSession() {
 }
 
 function updateDueBadge() {
-    const remaining = Math.max(0, totalSessionCards - currentIndex);
     const badge = document.getElementById("due-badge");
+    if (activeTab === "deepen") {
+        badge.textContent = deepenQueue.length > 0 ? `${deepenQueue.length} critiques` : "0 critique";
+        return;
+    }
+    const remaining = Math.max(0, totalSessionCards - currentIndex);
     badge.textContent = remaining > 0 ? `${remaining} à réviser` : "À jour";
     
     const progressPct = totalSessionCards > 0 ? (currentIndex / totalSessionCards) * 100 : 100;
     document.getElementById("session-progress").style.width = `${progressPct}%`;
 }
 
-// ==========================================
-// 5. AFFICHAGE & INTERACTION FLASHCARD
-// ==========================================
 function renderCurrentCard() {
     const cfg = LANG_CONFIG[currentLang];
     const flashcard = document.getElementById("flashcard");
@@ -269,18 +293,15 @@ function renderCurrentCard() {
     const word = reviewQueue[currentIndex];
     const targetWordText = word[cfg.wordColumn] || "";
 
-    // Recto : Français
     document.getElementById("word-french").textContent = word.french_translation;
     document.getElementById("word-pos-front").textContent = word.pos || "";
     document.getElementById("badge-leitner-front").textContent = `Boîte ${word.leitner_score}/7`;
     document.getElementById("badge-diff-front").textContent = `Difficulté : ${Math.round(word.difficulty_score)}%`;
 
-    // Verso : Langue cible + Exemple
     document.getElementById("word-target").textContent = targetWordText;
     document.getElementById("word-pos-back").textContent = word.pos || "";
     document.getElementById("word-example").textContent = word.example_sentence;
 
-    // Aperçu des intervalles sur OK / KO
     const nextScoreOk = Math.min(7, word.leitner_score + 1);
     const nextScoreKo = Math.max(1, word.leitner_score - 1);
     document.getElementById("hint-ok").textContent = `Boîte ${nextScoreOk} (+${LEITNER_INTERVALS[nextScoreOk]}j)`;
@@ -297,7 +318,6 @@ function setupCardInteractions() {
     const btnKo = document.getElementById("btn-ko");
     const btnExtra = document.getElementById("btn-practice-extra");
 
-    // Retournement de la carte (sans audio automatique)
     flashcard.addEventListener("click", () => {
         isFlipped = !isFlipped;
         flashcard.classList.toggle("is-flipped", isFlipped);
@@ -307,7 +327,6 @@ function setupCardInteractions() {
         }
     });
 
-    // Audio uniquement au clic sur le haut-parleur
     btnSpeak.addEventListener("click", (e) => {
         e.stopPropagation();
         const cfg = LANG_CONFIG[currentLang];
@@ -329,28 +348,6 @@ function setupCardInteractions() {
     btnExtra.addEventListener("click", () => loadDueCards(true));
 }
 
-// ==========================================
-// 6. SYNTHÈSE VOCALE (it-IT / en-GB)
-// ==========================================
-function speakTarget(word, sentence, langCode) {
-    if (!("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-
-    const utterWord = new SpeechSynthesisUtterance(word);
-    utterWord.lang = langCode;
-    utterWord.rate = 0.9;
-
-    const utterSentence = new SpeechSynthesisUtterance(sentence);
-    utterSentence.lang = langCode;
-    utterSentence.rate = 0.95;
-
-    window.speechSynthesis.speak(utterWord);
-    window.speechSynthesis.speak(utterSentence);
-}
-
-// ==========================================
-// 7. CALCUL SCORE LEITNER & DIFFICULTÉ
-// ==========================================
 async function handleAnswer(isOk) {
     const cfg = LANG_CONFIG[currentLang];
     const word = reviewQueue[currentIndex];
@@ -394,10 +391,299 @@ async function handleAnswer(isOk) {
 }
 
 // ==========================================
-// 8. PAGE STATISTIQUES PAR LANGUE
+// 5. VUE 2 : APPROFONDIR (MOTS CRITIQUES + SWIPE + SIGNET)
 // ==========================================
+function getBookmarkKey(lang) {
+    return `vocab_deepen_bookmark_${lang}`;
+}
+
+function saveDeepenBookmark() {
+    if (deepenQueue.length === 0) return;
+    const currentWord = deepenQueue[deepenIndex];
+    const bookmarkData = {
+        index: deepenIndex,
+        wordId: currentWord?.id ?? null,
+        updatedAt: Date.now()
+    };
+    localStorage.setItem(getBookmarkKey(currentLang), JSON.stringify(bookmarkData));
+}
+
+function restoreDeepenBookmark(wordsList) {
+    if (!wordsList || wordsList.length === 0) return 0;
+    try {
+        const raw = localStorage.getItem(getBookmarkKey(currentLang));
+        if (!raw) return 0;
+        const saved = JSON.parse(raw);
+
+        // Priorité à l'ID exact du mot mémorisé (même si la liste a évolué)
+        if (saved.wordId !== null && saved.wordId !== undefined) {
+            const foundIdx = wordsList.findIndex(w => w.id === saved.wordId);
+            if (foundIdx !== -1) return foundIdx;
+        }
+        // Sinon repli sur l'index mémorisé borné
+        if (typeof saved.index === "number" && saved.index >= 0) {
+            return Math.min(saved.index, wordsList.length - 1);
+        }
+    } catch (_) {
+        // Ignorer un signet corrompu
+    }
+    return 0;
+}
+
+async function loadDeepenCards() {
+    const cfg = LANG_CONFIG[currentLang];
+    const loadingEl = document.getElementById("deepen-loading");
+    const emptyEl = document.getElementById("deepen-empty");
+    const cardEl = document.getElementById("deepen-flashcard");
+    const navBar = document.getElementById("deepen-nav-bar");
+
+    loadingEl.classList.remove("hidden");
+    emptyEl.classList.add("hidden");
+    cardEl.classList.add("hidden");
+    navBar.classList.add("opacity-40", "pointer-events-none");
+
+    let criticalWords = [];
+
+    if (!supabaseClient) {
+        criticalWords = cfg.fallback.filter(w => ((w.ok_count || 0) + (w.ko_count || 0)) > 0 && w.difficulty_score > 75);
+    } else {
+        let fetched = [];
+        let from = 0;
+        const step = 1000;
+        let hasMore = true;
+
+        // Récupération exacte de la catégorie "Critiques (> 75% KO)"
+        while (hasMore) {
+            const { data, error } = await supabaseClient
+                .from(cfg.table)
+                .select("*")
+                .gt("difficulty_score", 75)
+                .order("difficulty_score", { ascending: false })
+                .order("id", { ascending: true })
+                .range(from, from + step - 1);
+
+            if (error || !data || data.length === 0) {
+                hasMore = false;
+            } else {
+                fetched = fetched.concat(data);
+                from += step;
+                if (data.length < step) hasMore = false;
+            }
+        }
+        criticalWords = fetched.filter(w => ((w.ok_count || 0) + (w.ko_count || 0)) > 0);
+    }
+
+    loadingEl.classList.add("hidden");
+    deepenQueue = criticalWords;
+    updateDueBadge();
+
+    if (deepenQueue.length === 0) {
+        emptyEl.classList.remove("hidden");
+        document.getElementById("deepen-counter").textContent = "0 / 0";
+        document.getElementById("deepen-progress").style.width = "0%";
+        return;
+    }
+
+    // Reprise automatique à la position du signet numérique
+    deepenIndex = restoreDeepenBookmark(deepenQueue);
+    navBar.classList.remove("opacity-40", "pointer-events-none");
+    renderDeepenCard(0);
+}
+
+function renderDeepenCard(slideDirection = 0) {
+    const cfg = LANG_CONFIG[currentLang];
+    const cardEl = document.getElementById("deepen-flashcard");
+    const total = deepenQueue.length;
+
+    if (total === 0) return;
+
+    // Boucle circulaire fluide si on dépasse les bornes
+    if (deepenIndex < 0) deepenIndex = total - 1;
+    if (deepenIndex >= total) deepenIndex = 0;
+
+    // Sauvegarde immédiate du signet numérique
+    saveDeepenBookmark();
+
+    const word = deepenQueue[deepenIndex];
+    const targetWordText = word[cfg.wordColumn] || "";
+
+    isDeepenFlipped = false;
+    cardEl.classList.remove("hidden", "is-flipped");
+
+    // Animation d'entrée lors du glissement
+    if (slideDirection !== 0) {
+        cardEl.style.transition = "none";
+        cardEl.style.transform = `translateX(${slideDirection * 70}px) rotate(${slideDirection * 3}deg)`;
+        cardEl.style.opacity = "0.4";
+        requestAnimationFrame(() => {
+            cardEl.style.transition = "transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease";
+            cardEl.style.transform = "";
+            cardEl.style.opacity = "1";
+            setTimeout(() => {
+                cardEl.style.transition = "";
+            }, 300);
+        });
+    } else {
+        cardEl.style.transform = "";
+        cardEl.style.opacity = "1";
+    }
+
+    // Mise à jour compteur, barre & signet
+    document.getElementById("deepen-counter").textContent = `${deepenIndex + 1} / ${total}`;
+    const pct = ((deepenIndex + 1) / total) * 100;
+    document.getElementById("deepen-progress").style.width = `${pct}%`;
+    document.getElementById("deepen-bookmark-badge").textContent = `🔖 Signet #${deepenIndex + 1}`;
+    document.getElementById("deepen-diff-badge").textContent = `Difficulté : ${Math.round(word.difficulty_score)}%`;
+
+    // Recto : Français
+    document.getElementById("deepen-word-french").textContent = word.french_translation;
+    document.getElementById("deepen-word-pos-front").textContent = word.pos || "";
+
+    // Verso : Langue cible + Exemple
+    document.getElementById("deepen-word-target").textContent = targetWordText;
+    document.getElementById("deepen-word-pos-back").textContent = word.pos || "";
+    document.getElementById("deepen-word-example").textContent = word.example_sentence;
+}
+
+function setupDeepenInteractions() {
+    const cardEl = document.getElementById("deepen-flashcard");
+    const btnSpeak = document.getElementById("btn-deepen-speak");
+    const btnPrev = document.getElementById("btn-deepen-prev");
+    const btnNext = document.getElementById("btn-deepen-next");
+    const btnReset = document.getElementById("btn-deepen-reset");
+
+    let startX = 0;
+    let startY = 0;
+    let currentX = 0;
+    let isDragging = false;
+    let wasSwiped = false;
+
+    // Gestion du glissement tactile (Swipe gauche / droite)
+    cardEl.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        currentX = startX;
+        isDragging = true;
+        wasSwiped = false;
+        cardEl.style.transition = "none";
+    }, { passive: true });
+
+    cardEl.addEventListener("touchmove", (e) => {
+        if (!isDragging) return;
+        currentX = e.touches[0].clientX;
+        const deltaX = currentX - startX;
+        const deltaY = e.touches[0].clientY - startY;
+
+        // Déplacement visuel si mouvement principalement horizontal
+        if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 10) {
+            wasSwiped = true;
+            const flipDeg = isDeepenFlipped ? 180 : 0;
+            const tilt = deltaX * 0.04;
+            cardEl.style.transform = `translateX(${deltaX}px) rotate(${tilt}deg) rotateY(${flipDeg}deg)`;
+        }
+    }, { passive: true });
+
+    cardEl.addEventListener("touchend", () => {
+        if (!isDragging) return;
+        isDragging = false;
+        const deltaX = currentX - startX;
+        const swipeThreshold = 55;
+
+        cardEl.style.transition = "";
+        cardEl.style.transform = "";
+
+        if (Math.abs(deltaX) >= swipeThreshold) {
+            window.speechSynthesis?.cancel();
+            navigator.vibrate?.(10);
+            if (deltaX < 0) {
+                // Glissement vers la gauche -> carte suivante
+                deepenIndex++;
+                renderDeepenCard(1);
+            } else {
+                // Glissement vers la droite -> carte précédente
+                deepenIndex--;
+                renderDeepenCard(-1);
+            }
+        }
+    });
+
+    // Retournement de la carte au clic (uniquement si pas de swipe)
+    cardEl.addEventListener("click", () => {
+        if (wasSwiped) {
+            wasSwiped = false;
+            return;
+        }
+        isDeepenFlipped = !isDeepenFlipped;
+        cardEl.classList.toggle("is-flipped", isDeepenFlipped);
+    });
+
+    // Audio manuel sur le haut-parleur
+    btnSpeak.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const cfg = LANG_CONFIG[currentLang];
+        const currentWord = deepenQueue[deepenIndex];
+        if (!currentWord) return;
+        speakTarget(currentWord[cfg.wordColumn], currentWord.example_sentence, cfg.speechLang);
+    });
+
+    // Boutons Précédent / Suivant
+    btnPrev.addEventListener("click", () => {
+        if (deepenQueue.length === 0) return;
+        window.speechSynthesis?.cancel();
+        deepenIndex--;
+        renderDeepenCard(-1);
+    });
+
+    btnNext.addEventListener("click", () => {
+        if (deepenQueue.length === 0) return;
+        window.speechSynthesis?.cancel();
+        deepenIndex++;
+        renderDeepenCard(1);
+    });
+
+    // Bouton réinitialisation du signet au début (carte #1)
+    btnReset.addEventListener("click", () => {
+        if (deepenQueue.length === 0) return;
+        window.speechSynthesis?.cancel();
+        deepenIndex = 0;
+        renderDeepenCard(-1);
+    });
+
+    // Sauvegarde de sécurité du signet avant fermeture ou mise en arrière-plan
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden" && activeTab === "deepen") {
+            saveDeepenBookmark();
+        }
+    });
+    window.addEventListener("beforeunload", () => {
+        if (activeTab === "deepen") {
+            saveDeepenBookmark();
+        }
+    });
+}
+
 // ==========================================
-// 8. PAGE STATISTIQUES PAR LANGUE & LISTE PAR DIFFICULTÉ
+// 6. SYNTHÈSE VOCALE (it-IT / en-GB)
+// ==========================================
+function speakTarget(word, sentence, langCode) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+
+    const utterWord = new SpeechSynthesisUtterance(word);
+    utterWord.lang = langCode;
+    utterWord.rate = 0.9;
+
+    const utterSentence = new SpeechSynthesisUtterance(sentence);
+    utterSentence.lang = langCode;
+    utterSentence.rate = 0.95;
+
+    window.speechSynthesis.speak(utterWord);
+    window.speechSynthesis.speak(utterSentence);
+}
+
+// ==========================================
+// 7. VUE 3 : STATISTIQUES PAR LANGUE & LISTE PAR DIFFICULTÉ
 // ==========================================
 function escapeHtml(str) {
     if (!str) return "";
@@ -444,7 +730,6 @@ async function loadStatistics() {
     document.getElementById("stat-learned").textContent = learned.toLocaleString("fr-FR");
     document.getElementById("stat-learned-pct").textContent = `${learnedPct}%`;
 
-    // Graphique Leitner (1 à 7)
     const leitnerCounts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0 };
     allWords.forEach(w => {
         if (leitnerCounts[w.leitner_score] !== undefined) leitnerCounts[w.leitner_score]++;
@@ -470,7 +755,6 @@ async function loadStatistics() {
         `;
     }
 
-    // Groupement des mots par niveau de difficulté
     const diffBuckets = [
         { id: "unrated", label: "Non évalués (0 essai)", words: [], color: "bg-slate-300", defaultOpen: false },
         { id: "easy", label: "Faciles (0% – 25% KO)", words: [], color: "bg-ok-green", defaultOpen: false },
@@ -494,7 +778,6 @@ async function loadStatistics() {
         }
     });
 
-    // Tri décroissant par score de difficulté (puis alphabétique) dans chaque catégorie
     diffBuckets.forEach(bucket => {
         bucket.words.sort((a, b) => {
             if (b.difficulty_score !== a.difficulty_score) {
@@ -512,7 +795,6 @@ async function loadStatistics() {
         const pct = total > 0 ? ((count / total) * 100).toFixed(1) : 0;
         const isOpen = bucket.defaultOpen && count > 0;
 
-        // Construction des lignes de mots (limité à 200 premiers affichés par catégorie pour la fluidité mobile)
         const visibleWords = bucket.words.slice(0, 200);
         let wordsHtml = "";
 
@@ -579,7 +861,6 @@ async function loadStatistics() {
             </div>
         `;
 
-        // Gestion de l'ouverture/fermeture de l'accordéon
         const toggleBtn = wrapper.querySelector(".diff-toggle");
         const listDiv = wrapper.querySelector(".diff-word-list");
         const chevron = wrapper.querySelector(".chevron");
@@ -592,7 +873,6 @@ async function loadStatistics() {
         diffContainer.appendChild(wrapper);
     });
 
-    // Délégation d'événement pour les boutons haut-parleur dans les listes
     diffContainer.querySelectorAll(".btn-stat-speak").forEach(btn => {
         btn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -610,7 +890,7 @@ function showLoading(isLoading) {
 }
 
 // ==========================================
-// 9. ENREGISTREMENT PWA
+// 8. ENREGISTREMENT PWA
 // ==========================================
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
